@@ -3095,7 +3095,7 @@ document.addEventListener('DOMContentLoaded', function() {
     try {
       let response;
       try {
-        response = await fetch('/.netlify/functions/copilot-chat', {
+        response = await fetch('/.netlify/functions/search', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
           body: requestBody,

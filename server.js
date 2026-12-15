@@ -64,6 +64,15 @@ function geoFrom(url) {
 }
 
 async function handleSearch(req, res, url) {
+  if (req.method === 'POST') {
+    await handleCopilotChat(req, res);
+    return;
+  }
+  if (req.method !== 'GET') {
+    sendJson(res, { type: 'error', error: 'Método não permitido' }, 405);
+    return;
+  }
+
   try {
     const query = (url.searchParams.get('query') || '').replace(/\s+/g, ' ').trim().slice(0, MAX_QUERY_LEN);
     const rawStart = parseInt(url.searchParams.get('start') || '0', 10);
@@ -399,11 +408,6 @@ const server = http.createServer((req, res) => {
       res.writeHead(405, { 'Content-Type': 'application/json; charset=utf-8', Allow: 'GET, POST' });
       res.end(JSON.stringify({ error: 'Método não permitido' }));
     }
-    return;
-  }
-
-  if (url.pathname === '/.netlify/functions/copilot-chat') {
-    handleCopilotChat(req, res);
     return;
   }
 

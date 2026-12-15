@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
-import copilotChatFunction from '../netlify/functions/copilot-chat.js';
+import searchFunction from '../netlify/functions/search.js';
 
-const { handler } = copilotChatFunction;
+const { handler } = searchFunction;
 
 {
-  const response = await handler({ httpMethod: 'GET' });
+  const response = await handler({ httpMethod: 'PUT' });
   assert.equal(response.statusCode, 405);
   assert.deepEqual(JSON.parse(response.body), {
     type: 'error',
