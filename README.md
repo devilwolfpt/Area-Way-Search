@@ -1,5 +1,7 @@
 # Area Way Search 2
 
+Site público: <https://area-way-search.netlify.app/>. O endereço do GitHub Pages redireciona para esta versão.
+
 Motor de busca sem infraestrutura própria: o site estático vive em `public/`
 e a lógica de pesquisa (scraping ao Bing, com DuckDuckGo e Wikipédia como
 índices de resgate, fundidos por consenso) vive em `lib/search-core.js`,
