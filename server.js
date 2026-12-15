@@ -19,6 +19,7 @@ const { runSearch, suggest } = require('./lib/search-core');
 const { computeAnswer } = require('./lib/answers');
 const { runProxy } = require('./lib/proxy-core');
 const { streamCopilotChat, completeCopilotChat } = require('./lib/copilot-chat');
+const { readBingSessionCookie, writeBingSessionCookie } = require('./lib/copilot-session-cookie');
 const { searchGoogleAi, followUpGoogleAi } = require('./lib/google-ai-browser');
 const { searchChatGpt, followUpChatGpt } = require('./lib/chatgpt-browser');
 const { searchGemini, followUpGemini } = require('./lib/gemini-browser');
@@ -47,13 +48,13 @@ const MIME = {
   '.webp': 'image/webp',
 };
 
-function sendJson(res, obj, status) {
+function sendJson(res, obj, status, extraHeaders) {
   const body = JSON.stringify(obj);
-  res.writeHead(status || 200, {
+  res.writeHead(status || 200, Object.assign({
     'Content-Type': 'application/json; charset=utf-8',
     'Access-Control-Allow-Origin': '*',
     'Cache-Control': 'public, max-age=300, stale-while-revalidate=3600',
-  });
+  }, extraHeaders));
   res.end(body);
 }
 
@@ -85,16 +86,31 @@ async function handleSearch(req, res, url) {
     // Fuso do browser — serve para responder "que horas são" na hora certa
     const tz = (url.searchParams.get('tz') || '').trim().slice(0, 64);
     const geo = geoFrom(url);
+    const sessionCookies = readBingSessionCookie(req.headers.cookie);
+    const copilotCacheNonce = tab === 'web' && start === 0 && !lean && aiProvider === 'copilot'
+      ? crypto.randomUUID() : '';
     // Resposta instantânea (calculadora, conversões, hora…) e motor de busca
     // correm em paralelo — a resposta nunca deve somar latência à pesquisa.
     const answerP = (tab === 'web' && start === 0)
       ? computeAnswer(query, tz)
       : Promise.resolve(null);
-    const searchP = runSearch(tab, query, start, filter, geo, lean, null, null, aiProvider)
+    const searchP = runSearch(
+      tab, query, start, filter, geo, lean, null, null, aiProvider,
+      sessionCookies, copilotCacheNonce
+    )
       .catch(err => ({ results: [], error: String((err && err.message) || err) }));
     const [answer, data] = await Promise.all([answerP, searchP]);
     if (answer) data.answer = answer;
-    sendJson(res, data);
+    const sessionCookie = writeBingSessionCookie(data.summary && data.summary.conversation &&
+      data.summary.conversation.sessionCookies, Boolean(req.socket.encrypted));
+    if (sessionCookie) {
+      sendJson(res, data, 200, {
+        'Cache-Control': 'no-store',
+        'Set-Cookie': sessionCookie,
+      });
+    } else {
+      sendJson(res, data);
+    }
   } catch (err) {
     sendJson(res, { results: [], error: String((err && err.message) || err) });
   }
@@ -203,17 +219,21 @@ async function handleCopilotChat(req, res) {
   }
 
   if (wantsJson) {
-    const result = await completeCopilotChat(payload);
+    const sessionCookies = readBingSessionCookie(req.headers.cookie);
+    const result = await completeCopilotChat(payload, undefined, sessionCookies);
     const status = result.type === 'error'
       ? (Number.isInteger(result.statusCode) && result.statusCode >= 400 && result.statusCode <= 599
         ? result.statusCode : 502)
       : 200;
-    res.writeHead(status, {
-      'Content-Type': 'application/json; charset=utf-8',
+    const responseHeaders = {
       'Cache-Control': 'no-store',
-      'Access-Control-Allow-Origin': '*',
-    });
-    res.end(JSON.stringify(result));
+    };
+    const sessionCookie = writeBingSessionCookie(
+      result.conversation && result.conversation.sessionCookies,
+      Boolean(req.socket.encrypted)
+    );
+    if (sessionCookie) responseHeaders['Set-Cookie'] = sessionCookie;
+    sendJson(res, result, status, responseHeaders);
     return;
   }
 

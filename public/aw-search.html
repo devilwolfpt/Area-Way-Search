@@ -2096,6 +2096,10 @@ async function searchAreaWay2(args, signal) {
 }
 
 async function searchAreaWay2Stream(args, signal, onResult, onSummary) {
+  // O endpoint JSON guarda o cookie HttpOnly necessário para continuar a conversa.
+  if (args.tab === 'web' && args.start === 0 && g_aiProvider === 'copilot') {
+    return await searchAreaWay2(args, signal);
+  }
   const p = new URLSearchParams({
     query: args.query,
     start: String(args.start),

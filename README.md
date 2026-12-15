@@ -14,7 +14,7 @@ possíveis:
   (`/.netlify/functions/search`), por isso o `aw-search.html` funciona
   igual nos dois casos sem precisares de mudar nada. Esse endpoint trata as
   pesquisas por `GET` e as mensagens de seguimento do Copilot por `POST`,
-  reutilizando a mesma sessão anónima do Bing.
+  reutilizando a sessão anónima do Bing através de um cookie HttpOnly.
 
 ## Estrutura
 
@@ -29,6 +29,7 @@ area-way-search/
 │   ├── answers.js              ← respostas instantâneas (calculadora, unidades, câmbio, hora)
 │   ├── summarize.js            ← fallback extrativo do resumo, com fontes
 │   ├── copilot-search.js       ← resposta em fluxo do Bing Modo IA
+│   ├── copilot-session-cookie.js ← sessão do Bing isolada por visitante
 │   ├── google-ai-browser.js    ← leitura local da página do Google Modo IA
 │   ├── chatgpt-browser.js      ← leitura local do ChatGPT
 │   └── browser-ai-runtime.js   ← contextos headless anónimos e temporários
