@@ -4,7 +4,7 @@
   command = "npm install"
 
 [functions]
-  node_bundler = "esbuild"
+  node_bundler = "zisi"
 
 [[headers]]
   for = "/*"
