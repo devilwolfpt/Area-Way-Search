@@ -24,18 +24,25 @@ export function createBrowserAiWorker({
     const job = await store.get(payload.jobId, { type: 'json' });
     if (!job || job.status !== 'pending') return;
 
-    await store.setJSON(payload.jobId, { status: 'processing', createdAt: job.createdAt });
+    let stage = 'starting';
+    await store.setJSON(payload.jobId, { status: 'processing', createdAt: job.createdAt, stage });
+    const recordProgress = async update => {
+      if (typeof update.stage !== 'string' || !update.stage) return;
+      stage = update.stage;
+      await store.setJSON(payload.jobId, { status: 'processing', createdAt: job.createdAt, stage });
+    };
     const chromiumPackUrl = new URL(`/${CHROMIUM_PACK_FILENAME}`, request.url).href;
 
     try {
       const result = job.conversationId
-        ? await followUp(job.conversationId, job.message)
-        : await search(job.query, undefined, { chromiumPackUrl });
+        ? await followUp(job.conversationId, job.message, recordProgress)
+        : await search(job.query, recordProgress, { chromiumPackUrl });
       await store.setJSON(payload.jobId, { status: 'complete', createdAt: job.createdAt, data: result });
     } catch (error) {
       await store.setJSON(payload.jobId, {
         status: 'error',
         createdAt: job.createdAt,
+        stage,
         error: String((error && error.message) || error),
       });
     }

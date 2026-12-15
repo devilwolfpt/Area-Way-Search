@@ -91,7 +91,10 @@ test('Netlify background worker persists scrape errors for the client', async ()
   await store.setJSON(jobId, { status: 'pending', createdAt, query: 'Portugal' });
   const worker = createBrowserAiWorker({
     storeFactory: () => store,
-    search: async () => { throw new Error('Google requires sign-in.'); },
+    search: async (_query, onUpdate) => {
+      await onUpdate({ stage: 'waiting-for-answer' });
+      throw new Error('Google requires sign-in.');
+    },
   });
 
   await worker(new Request(workerUrl, {
@@ -102,6 +105,7 @@ test('Netlify background worker persists scrape errors for the client', async ()
   assert.deepEqual(store.records.get(jobId), {
     status: 'error',
     createdAt,
+    stage: 'waiting-for-answer',
     error: 'Google requires sign-in.',
   });
 });
@@ -111,7 +115,7 @@ test('Netlify result handler returns processing and consumes completed jobs', as
   const processingId = 'e4e63e4e-4e84-4b79-9af0-16879964e95c';
   const completeId = 'f003e16d-06fd-4f3a-ad78-f71a66b654f0';
   const createdAt = Date.now();
-  await store.setJSON(processingId, { status: 'processing', createdAt });
+  await store.setJSON(processingId, { status: 'processing', createdAt, stage: 'waiting-for-answer' });
   await store.setJSON(completeId, {
     status: 'complete',
     createdAt,
@@ -122,7 +126,7 @@ test('Netlify result handler returns processing and consumes completed jobs', as
   const processingResponse = await handler(new Request(
     `${baseUrl}/api/browser-ai-result?id=${processingId}`,
   ));
-  assert.deepEqual(await processingResponse.json(), { status: 'processing' });
+  assert.deepEqual(await processingResponse.json(), { status: 'processing', stage: 'waiting-for-answer' });
   assert.equal(store.records.has(processingId), true);
 
   const completeResponse = await handler(new Request(

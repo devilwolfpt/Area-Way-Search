@@ -41,7 +41,7 @@ export function createBrowserAiResultHandler({ storeFactory = getBrowserAiJobsSt
       return jsonResponse({ status: 'expired' }, 410);
     }
     if (job.status === 'pending' || job.status === 'processing') {
-      return jsonResponse({ status: job.status });
+      return jsonResponse({ status: job.status, ...(job.stage ? { stage: job.stage } : {}) });
     }
 
     await store.delete(jobId);
