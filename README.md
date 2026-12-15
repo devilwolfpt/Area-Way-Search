@@ -59,13 +59,14 @@ area-way-search/
 │   └── shared.css
 └── netlify/functions/
     ├── search.js               ← wrapper fino à volta de lib/search-core.js
+    ├── browser-ai.mjs          ← Chromium serverless para Gemini normal
     ├── suggest.js              ← autocomplete (endpoint osjson do Bing)
     └── proxy.js                ← wrapper fino à volta de lib/proxy-core.js
 ```
 
 ## Correr localmente (sem Netlify)
 
-Precisas do [Node.js](https://nodejs.org) (versão 18 ou superior) e do Chrome
+Precisas do [Node.js](https://nodejs.org) (22.17.x, 24.x ou 26+) e do Chrome
 ou Edge para a leitura do Modo IA do Google.
 
 ```
@@ -83,7 +84,7 @@ O servidor local tenta ler as páginas públicas de Gemini (gemini.google.com/ap
 
 No Gemini normal, se o Google mostrar o consentimento de cookies, o scraper escolhe "Rejeitar tudo"; não aceita cookies opcionais.
 
-Esta integração só funciona no servidor local, porque depende de um browser instalado. Os serviços podem exigir sessão autenticada, limitar acesso anónimo ou apresentar verificações; nesse caso a aplicação pára e mostra o motivo, sem tentar contorná-las. A estrutura das páginas também pode mudar. O Gemini normal pode pedir login para iniciar uma conversa ou guardar o histórico. O Copilot continua a usar o seu fluxo backend independente.
+O Gemini normal também pode correr numa Netlify Function com Chromium headless; o pacote do browser é descarregado de uma release fixa do Chromium na primeira execução. Esta opção é experimental: a Function tem um limite de 60 segundos e a espera pela resposta do Gemini é limitada a 30 segundos. As conversas ficam na memória da instância aquecida, pelo que uma instância nova pode perder o seguimento. O Google pode exigir login, limitar acesso anónimo ou apresentar verificações; nesse caso a aplicação mostra o motivo e não tenta contorná-las. O Modo IA do Google Search e o ChatGPT continuam disponíveis apenas no servidor local.
 
 Para mudar a porta: `PORT=3000 npm start`.
 

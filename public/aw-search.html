@@ -2390,6 +2390,9 @@ async function streamGoogleAi(payload, onUpdate) {
   if (!response.ok) {
     const detail = await response.text().catch(() => '');
     if (response.status === 404 || response.status === 405) {
+      if (payload.provider === 'gemini') {
+        throw new Error('O scraping do Gemini ainda não está disponível nesta publicação. Atualiza o deploy da Netlify e tenta novamente.');
+      }
       throw new Error('Gemini e ChatGPT sem extensão estão disponíveis apenas no servidor local iniciado com npm start.' + (detail ? ' ' + detail : ''));
     }
     throw new Error(detail || 'O servidor local não conseguiu iniciar a consulta (' + response.status + ').');
