@@ -84,7 +84,7 @@ O servidor local tenta ler as páginas públicas de Gemini (gemini.google.com/ap
 
 No Gemini normal, se o Google mostrar o consentimento de cookies, o scraper escolhe "Rejeitar tudo"; não aceita cookies opcionais.
 
-O Gemini normal também pode correr numa Netlify Function com Chromium headless; o pacote do browser é descarregado de uma release fixa do Chromium na primeira execução. Esta opção é experimental: a Function tem um limite de 60 segundos e a espera pela resposta do Gemini é limitada a 30 segundos. As conversas ficam na memória da instância aquecida, pelo que uma instância nova pode perder o seguimento. O Google pode exigir login, limitar acesso anónimo ou apresentar verificações; nesse caso a aplicação mostra o motivo e não tenta contorná-las. O Modo IA do Google Search e o ChatGPT continuam disponíveis apenas no servidor local.
+O Gemini normal também pode correr numa Netlify Function com Chromium headless. O build descarrega um pack Chromium fixo (cerca de 76 MB) para `public/`; a Function obtém-no pelo próprio domínio Netlify em cada arranque frio, evitando o download do GitHub durante o pedido. Isto aumenta o tamanho do deploy e o tráfego em arranques frios. No site atual, as chamadas podem ser interrompidas após cerca de 30 segundos, por isso a solução continua experimental; a espera pela resposta do Gemini está limitada a 30 segundos. As conversas ficam na memória da instância aquecida, pelo que uma instância nova pode perder o seguimento. O Google pode exigir login, limitar acesso anónimo ou apresentar verificações; nesse caso a aplicação mostra o motivo e não tenta contorná-las. O Modo IA do Google Search e o ChatGPT continuam disponíveis apenas no servidor local.
 
 Para mudar a porta: `PORT=3000 npm start`.
 

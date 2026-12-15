@@ -1,6 +1,8 @@
 import geminiBrowser from '../../lib/gemini-browser.js';
+import browserAiRuntime from '../../lib/browser-ai-runtime.js';
 
 const { searchGemini, followUpGemini } = geminiBrowser;
+const { CHROMIUM_PACK_FILENAME } = browserAiRuntime;
 const MAX_BODY_BYTES = 16 * 1024;
 const RESPONSE_HEADERS = {
   'Cache-Control': 'no-store',
@@ -72,6 +74,7 @@ export function createBrowserAiHandler({
     }
 
     const encoder = new TextEncoder();
+    const chromiumPackUrl = new URL(`/${CHROMIUM_PACK_FILENAME}`, request.url).href;
     let cancelled = false;
     let heartbeatTimer;
     const body = new ReadableStream({
@@ -97,7 +100,7 @@ export function createBrowserAiHandler({
         heartbeatTimer = setInterval(emitProgress, 10000);
         Promise.resolve().then(() => conversationId
           ? followUp(conversationId, payload.message, onUpdate)
-          : search(payload.query, onUpdate)).then(
+          : search(payload.query, onUpdate, { chromiumPackUrl })).then(
           result => emit({ type: 'done', data: result }),
           error => emit({
             type: 'error',

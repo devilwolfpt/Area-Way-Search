@@ -1,7 +1,7 @@
 [build]
   publish = "public"
   functions = "netlify/functions"
-  command = "npm install"
+  command = "npm install && node scripts/download-chromium-pack.mjs"
 
 [functions]
   node_bundler = "esbuild"
@@ -19,3 +19,8 @@
   for = "/.netlify/functions/proxy"
   [headers.values]
     X-Frame-Options = "SAMEORIGIN"
+
+[[headers]]
+  for = "/chromium-v158.0.1-pack.x64.tar"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

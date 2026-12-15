@@ -10,9 +10,11 @@ async function readEvents(response) {
 
 test('Netlify Gemini handler streams initial answers and updates', async () => {
   let receivedQuery = '';
+  let receivedPackUrl = '';
   const handler = createBrowserAiHandler({
-    search: async (query, onUpdate) => {
+    search: async (query, onUpdate, options) => {
       receivedQuery = query;
+      receivedPackUrl = options.chromiumPackUrl;
       onUpdate({ text: 'partial' });
       return { provider: 'gemini-web', status: 'complete', text: 'answer' };
     },
@@ -26,6 +28,7 @@ test('Netlify Gemini handler streams initial answers and updates', async () => {
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('cache-control'), 'no-store');
   assert.equal(receivedQuery, 'Portugal');
+  assert.equal(receivedPackUrl, 'https://area-way-search.netlify.app/chromium-v158.0.1-pack.x64.tar');
   assert.deepEqual(await readEvents(response), [
     { type: 'update', data: { provider: 'gemini-web', status: 'streaming', text: '', sources: [] } },
     { type: 'update', data: { text: 'partial' } },
