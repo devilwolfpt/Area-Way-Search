@@ -94,6 +94,16 @@ const finalAnswer = {
   );
 }
 
+{
+  const sessionCookies = 'MUID=anonymous123';
+  let receivedCookies;
+  await completeCopilotChat({ message: 'pergunta' }, async (payload, onUpdate, cookies) => {
+    receivedCookies = cookies;
+    return finalAnswer;
+  }, sessionCookies);
+  assert.equal(receivedCookies, sessionCookies);
+}
+
 assert.equal(localeInstruction({ cc: 'PT', mkt: 'pt-PT' }), 'Portuguese');
 assert.equal(localeInstruction({ cc: 'US', mkt: 'en-US' }), 'English');
 assert.match(buildInitialPrompt('Opera GX', { cc: 'PT', mkt: 'pt-PT' }), /UI locale is Portuguese/);
