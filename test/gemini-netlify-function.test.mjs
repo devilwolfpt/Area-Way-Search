@@ -27,9 +27,41 @@ test('Netlify Gemini handler streams initial answers and updates', async () => {
   assert.equal(response.headers.get('cache-control'), 'no-store');
   assert.equal(receivedQuery, 'Portugal');
   assert.deepEqual(await readEvents(response), [
+    { type: 'update', data: { provider: 'gemini-web', status: 'streaming', text: '', sources: [] } },
     { type: 'update', data: { text: 'partial' } },
     { type: 'done', data: { provider: 'gemini-web', status: 'complete', text: 'answer' } },
   ]);
+});
+
+test('Netlify Gemini handler sends progress before the browser work completes', async () => {
+  let finishSearch;
+  const handler = createBrowserAiHandler({
+    search: () => new Promise(resolve => { finishSearch = resolve; }),
+  });
+  const response = await handler(new Request(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ provider: 'gemini', query: 'Portugal' }),
+  }));
+  const reader = response.body.getReader();
+  const first = await reader.read();
+  const initialEvent = JSON.parse(new TextDecoder().decode(first.value).trim());
+
+  assert.deepEqual(initialEvent, {
+    type: 'update',
+    data: {
+      provider: 'gemini-web',
+      status: 'streaming',
+      text: '',
+      sources: [],
+    },
+  });
+  assert.equal(typeof finishSearch, 'function');
+
+  finishSearch({ provider: 'gemini-web', status: 'complete', text: 'Lisboa' });
+  const finalEvent = await reader.read();
+  assert.equal(JSON.parse(new TextDecoder().decode(finalEvent.value).trim()).type, 'done');
+  await reader.cancel();
 });
 
 test('Netlify Gemini handler routes follow-ups to the live conversation', async () => {
@@ -56,7 +88,7 @@ test('Netlify Gemini handler routes follow-ups to the live conversation', async 
     conversationId: 'conversation-id',
     message: 'Tell me more',
   });
-  assert.deepEqual((await readEvents(response)).map(event => event.type), ['update', 'done']);
+  assert.deepEqual((await readEvents(response)).map(event => event.type), ['update', 'update', 'done']);
 });
 
 test('Netlify Gemini handler rejects invalid methods, origins and oversized inputs', async () => {

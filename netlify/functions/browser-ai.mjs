@@ -73,6 +73,7 @@ export function createBrowserAiHandler({
 
     const encoder = new TextEncoder();
     let cancelled = false;
+    let heartbeatTimer;
     const body = new ReadableStream({
       start(controller) {
         const emit = event => {
@@ -84,6 +85,16 @@ export function createBrowserAiHandler({
           }
         };
         const onUpdate = data => emit({ type: 'update', data });
+        const progress = {
+          provider: 'gemini-web',
+          status: 'streaming',
+          conversationId,
+          text: '',
+          sources: [],
+        };
+        const emitProgress = () => emit({ type: 'update', data: progress });
+        emitProgress();
+        heartbeatTimer = setInterval(emitProgress, 10000);
         Promise.resolve().then(() => conversationId
           ? followUp(conversationId, payload.message, onUpdate)
           : search(payload.query, onUpdate)).then(
@@ -94,11 +105,13 @@ export function createBrowserAiHandler({
             error: String((error && error.message) || error),
           })
         ).finally(() => {
+          clearInterval(heartbeatTimer);
           if (!cancelled) controller.close();
         });
       },
       cancel() {
         cancelled = true;
+        clearInterval(heartbeatTimer);
       },
     });
 
