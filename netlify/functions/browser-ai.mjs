@@ -1,13 +1,10 @@
-import geminiBrowser from '../../lib/gemini-browser.js';
-import browserAiRuntime from '../../lib/browser-ai-runtime.js';
+import { randomUUID } from 'node:crypto';
+import { getBrowserAiJobsStore } from '../../lib/browser-ai-jobs.mjs';
 
-const { searchGemini, followUpGemini } = geminiBrowser;
-const { CHROMIUM_PACK_FILENAME } = browserAiRuntime;
 const MAX_BODY_BYTES = 16 * 1024;
 const RESPONSE_HEADERS = {
   'Cache-Control': 'no-store',
-  'Content-Type': 'application/x-ndjson; charset=utf-8',
-  'X-Accel-Buffering': 'no',
+  'Content-Type': 'application/json; charset=utf-8',
 };
 
 function errorResponse(message, status) {
@@ -20,9 +17,17 @@ function errorResponse(message, status) {
   });
 }
 
+function jsonResponse(data, status) {
+  return new Response(JSON.stringify(data), { status, headers: RESPONSE_HEADERS });
+}
+
 export function createBrowserAiHandler({
-  search = searchGemini,
-  followUp = followUpGemini,
+  storeFactory = getBrowserAiJobsStore,
+  dispatch = (url, job) => fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(job),
+  }),
 } = {}) {
   return async function handleBrowserAi(request) {
     if (request.method !== 'POST') {
@@ -73,52 +78,40 @@ export function createBrowserAiHandler({
       return errorResponse('A pesquisa deve ter entre 1 e 400 caracteres.', 400);
     }
 
-    const encoder = new TextEncoder();
-    const chromiumPackUrl = new URL(`/${CHROMIUM_PACK_FILENAME}`, request.url).href;
-    let cancelled = false;
-    let heartbeatTimer;
-    const body = new ReadableStream({
-      start(controller) {
-        const emit = event => {
-          if (cancelled) return;
-          try {
-            controller.enqueue(encoder.encode(JSON.stringify(event) + '\n'));
-          } catch (error) {
-            cancelled = true;
-          }
-        };
-        const onUpdate = data => emit({ type: 'update', data });
-        const progress = {
-          provider: 'gemini-web',
-          status: 'streaming',
-          conversationId,
-          text: '',
-          sources: [],
-        };
-        const emitProgress = () => emit({ type: 'update', data: progress });
-        emitProgress();
-        heartbeatTimer = setInterval(emitProgress, 10000);
-        Promise.resolve().then(() => conversationId
-          ? followUp(conversationId, payload.message, onUpdate)
-          : search(payload.query, onUpdate, { chromiumPackUrl })).then(
-          result => emit({ type: 'done', data: result }),
-          error => emit({
-            type: 'error',
-            provider: 'gemini-web',
-            error: String((error && error.message) || error),
-          })
-        ).finally(() => {
-          clearInterval(heartbeatTimer);
-          if (!cancelled) controller.close();
-        });
-      },
-      cancel() {
-        cancelled = true;
-        clearInterval(heartbeatTimer);
-      },
+    const jobId = randomUUID();
+    const createdAt = Date.now();
+    const store = storeFactory();
+    await store.setJSON(jobId, {
+      status: 'pending',
+      createdAt,
+      query: conversationId ? undefined : payload.query,
+      conversationId,
+      message: conversationId ? payload.message : undefined,
     });
 
-    return new Response(body, { headers: RESPONSE_HEADERS });
+    const workerUrl = new URL('/.netlify/functions/browser-ai-worker', request.url);
+    let workerResponse;
+    try {
+      workerResponse = await dispatch(workerUrl, { jobId });
+    } catch (error) {
+      await store.setJSON(jobId, {
+        status: 'error',
+        createdAt,
+        error: String((error && error.message) || error),
+      });
+      return errorResponse('Não foi possível iniciar a tarefa do Gemini.', 502);
+    }
+
+    if (!workerResponse.ok) {
+      await store.setJSON(jobId, {
+        status: 'error',
+        createdAt,
+        error: `A tarefa do Gemini foi recusada pela Netlify (HTTP ${workerResponse.status}).`,
+      });
+      return errorResponse('A Netlify não aceitou a tarefa do Gemini.', 502);
+    }
+
+    return jsonResponse({ jobId }, 202);
   };
 }
 

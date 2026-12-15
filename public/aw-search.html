@@ -2383,7 +2383,7 @@ async function streamGoogleAi(payload, onUpdate) {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'Accept': 'application/x-ndjson',
+      'Accept': 'application/json',
     },
     body: JSON.stringify(payload),
   });
@@ -2397,36 +2397,42 @@ async function streamGoogleAi(payload, onUpdate) {
     }
     throw new Error(detail || 'O servidor local não conseguiu iniciar a consulta (' + response.status + ').');
   }
-  if (!response.body || !response.body.getReader) {
-    throw new Error('O servidor local não devolveu um fluxo de resposta legível.');
+  const started = await response.json();
+  if (!started || typeof started.jobId !== 'string') {
+    throw new Error('A Netlify não devolveu um identificador para a tarefa do Gemini.');
   }
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = '';
-  let result = null;
-  const consume = line => {
-    if (!line.trim()) return;
-    const event = JSON.parse(line);
-    if (event.type === 'update' && onUpdate) onUpdate(event.data);
-    else if (event.type === 'done') result = event.data;
-    else if (event.type === 'error') throw new Error(event.error || 'O serviço de IA não conseguiu responder.');
-  };
-  try {
-    while (true) {
-      const chunk = await reader.read();
-      if (chunk.done) break;
-      buffer += decoder.decode(chunk.value, { stream: true });
-      const lines = buffer.split('\n');
-      buffer = lines.pop();
-      lines.forEach(consume);
+
+  const deadline = Date.now() + 5 * 60 * 1000;
+  while (Date.now() < deadline) {
+    const resultResponse = await fetch('/api/browser-ai-result?id=' + encodeURIComponent(started.jobId), {
+      headers: { 'Accept': 'application/json' },
+      cache: 'no-store',
+    });
+    if (!resultResponse.ok) {
+      const detail = await resultResponse.text().catch(() => '');
+      throw new Error(detail || 'Não foi possível consultar a tarefa do Gemini (' + resultResponse.status + ').');
     }
-    buffer += decoder.decode();
-    consume(buffer);
-  } finally {
-    reader.releaseLock();
+
+    const job = await resultResponse.json();
+    if (job.status === 'complete') return job.data;
+    if (job.status === 'error') throw new Error(job.error || 'O Gemini não conseguiu responder.');
+    if (job.status === 'expired') throw new Error('A tarefa do Gemini expirou. Faz uma nova pesquisa.');
+
+    if (onUpdate) {
+      const update = {
+        provider: 'gemini-web',
+        status: 'streaming',
+        text: '',
+        sources: [],
+        stage: job.status,
+      };
+      if (payload.conversationId) update.conversationId = payload.conversationId;
+      onUpdate(update);
+    }
+    await new Promise(resolve => setTimeout(resolve, 2000));
   }
-  if (!result) throw new Error('O serviço de IA terminou sem uma resposta final.');
-  return result;
+
+  throw new Error('O Gemini demorou demasiado a responder. Tenta novamente.');
 }
 
 function renderCurrentGoogleAi(query, followLatest) {
