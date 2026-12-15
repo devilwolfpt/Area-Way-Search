@@ -18,7 +18,7 @@ const crypto = require('crypto');
 const { runSearch, suggest } = require('./lib/search-core');
 const { computeAnswer } = require('./lib/answers');
 const { runProxy } = require('./lib/proxy-core');
-const { streamCopilotChat } = require('./lib/copilot-chat');
+const { streamCopilotChat, completeCopilotChat } = require('./lib/copilot-chat');
 const { searchGoogleAi, followUpGoogleAi } = require('./lib/google-ai-browser');
 const { searchChatGpt, followUpChatGpt } = require('./lib/chatgpt-browser');
 const { searchGemini, followUpGemini } = require('./lib/gemini-browser');
@@ -169,9 +169,13 @@ function readJsonBody(req, maxBytes) {
 }
 
 async function handleCopilotChat(req, res) {
+  const wantsJson = (req.headers.accept || '').includes('application/json');
   if (req.method !== 'POST') {
-    res.writeHead(405, { 'Content-Type': 'application/json; charset=utf-8', Allow: 'POST' });
-    res.end(JSON.stringify({ error: 'Método não permitido' }));
+    res.writeHead(405, {
+      'Content-Type': 'application/json; charset=utf-8',
+      Allow: 'POST',
+    });
+    res.end(JSON.stringify({ type: 'error', error: 'Método não permitido' }));
     return;
   }
   let payload;
@@ -180,11 +184,27 @@ async function handleCopilotChat(req, res) {
   } catch (error) {
     const status = error.statusCode || 400;
     res.writeHead(status, {
-      'Content-Type': 'application/x-ndjson; charset=utf-8',
+      'Content-Type': wantsJson ? 'application/json; charset=utf-8' : 'application/x-ndjson; charset=utf-8',
       'Cache-Control': 'no-store',
       'X-Accel-Buffering': 'no',
     });
-    res.end(JSON.stringify({ type: 'error', error: String((error && error.message) || error) }) + '\n');
+    const body = JSON.stringify({ type: 'error', error: String((error && error.message) || error) });
+    res.end(wantsJson ? body : body + '\n');
+    return;
+  }
+
+  if (wantsJson) {
+    const result = await completeCopilotChat(payload);
+    const status = result.type === 'error'
+      ? (Number.isInteger(result.statusCode) && result.statusCode >= 400 && result.statusCode <= 599
+        ? result.statusCode : 502)
+      : 200;
+    res.writeHead(status, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'Access-Control-Allow-Origin': '*',
+    });
+    res.end(JSON.stringify(result));
     return;
   }
 
@@ -379,6 +399,11 @@ const server = http.createServer((req, res) => {
       res.writeHead(405, { 'Content-Type': 'application/json; charset=utf-8', Allow: 'GET, POST' });
       res.end(JSON.stringify({ error: 'Método não permitido' }));
     }
+    return;
+  }
+
+  if (url.pathname === '/.netlify/functions/copilot-chat') {
+    handleCopilotChat(req, res);
     return;
   }
 
