@@ -6,12 +6,48 @@
 
 const { runSearch } = require('../../lib/search-core');
 const { computeAnswer } = require('../../lib/answers');
+const { completeCopilotChat } = require('../../lib/copilot-chat');
 
 exports.handler = async function (event) {
   const cors = {
     'Access-Control-Allow-Origin': '*',
     'Content-Type': 'application/json; charset=utf-8',
   };
+
+  if (event.httpMethod === 'POST') {
+    let payload;
+    try {
+      const body = event.isBase64Encoded
+        ? Buffer.from(event.body || '', 'base64').toString('utf8')
+        : event.body;
+      payload = JSON.parse(body || '');
+    } catch (error) {
+      return {
+        statusCode: 400,
+        headers: Object.assign({ 'Cache-Control': 'no-store' }, cors),
+        body: JSON.stringify({ type: 'error', error: 'Pedido JSON inválido' }),
+      };
+    }
+
+    const result = await completeCopilotChat(payload);
+    const statusCode = result.type === 'error'
+      ? (Number.isInteger(result.statusCode) && result.statusCode >= 400 && result.statusCode <= 599
+        ? result.statusCode : 502)
+      : 200;
+    return {
+      statusCode,
+      headers: Object.assign({ 'Cache-Control': 'no-store' }, cors),
+      body: JSON.stringify(result),
+    };
+  }
+
+  if (event.httpMethod !== 'GET') {
+    return {
+      statusCode: 405,
+      headers: Object.assign({ Allow: 'GET, POST' }, cors),
+      body: JSON.stringify({ type: 'error', error: 'Método não permitido' }),
+    };
+  }
 
   try {
     const params = event.queryStringParameters || {};

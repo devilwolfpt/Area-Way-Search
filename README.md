@@ -12,7 +12,9 @@ possíveis:
 - **`server.js`** — corre localmente no teu PC, sem precisar da Netlify
   nem de internet além do pedido ao Bing. Ambos respondem no mesmo caminho
   (`/.netlify/functions/search`), por isso o `aw-search.html` funciona
-  igual nos dois casos sem precisares de mudar nada.
+  igual nos dois casos sem precisares de mudar nada. Esse endpoint trata as
+  pesquisas por `GET` e as mensagens de seguimento do Copilot por `POST`,
+  reutilizando a mesma sessão anónima do Bing.
 
 ## Estrutura
 

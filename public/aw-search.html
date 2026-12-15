@@ -3092,28 +3092,23 @@ document.addEventListener('DOMContentLoaded', function() {
       overview.classList.toggle('g-sum-overview-no-sources', !sources);
     };
     const requestBody = JSON.stringify({ message, conversation: state.conversation, geo: g_geo });
-    const transportError = message => {
-      const error = new Error(message);
-      error.streamTransport = true;
-      return error;
-    };
-    const requestJsonFallback = async streamFailure => {
+    try {
       let response;
       try {
-        response = await fetch('/.netlify/functions/search-stream', {
+        response = await fetch('/.netlify/functions/search', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
           body: requestBody,
         });
       } catch (error) {
-        throw new Error('A resposta normal também falhou: ' +
-          String((error && error.message) || error) + ' (transmissão: ' + streamFailure + ')');
+        throw new Error('Não foi possível contactar o Bing Copilot: ' +
+          String((error && error.message) || error));
       }
       let event;
       try {
         event = await response.json();
       } catch (error) {
-        throw new Error('O Bing Copilot devolveu uma resposta inválida no modo normal (HTTP ' +
+        throw new Error('O Bing Copilot devolveu uma resposta inválida (HTTP ' +
           response.status + ')');
       }
       if (!response.ok || event.type === 'error') {
@@ -3124,7 +3119,7 @@ document.addEventListener('DOMContentLoaded', function() {
       }
       if (event.type !== 'done' || !event.conversation || !event.conversation.conversationId ||
           !Array.isArray(event.blocks) || !event.blocks.length) {
-        throw new Error('O Bing Copilot concluiu sem uma resposta válida no modo normal');
+        throw new Error('O Bing Copilot concluiu sem uma resposta válida');
       }
       setConversation(event.conversation);
       assistant.blocks = event.blocks;
@@ -3133,98 +3128,9 @@ document.addEventListener('DOMContentLoaded', function() {
       state.error = '';
       if (Array.isArray(event.sources)) state.sources = event.sources;
       updatePanel();
-    };
-
-    try {
-      let response;
-      try {
-        response = await fetch('/.netlify/functions/search-stream', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/x-ndjson' },
-          body: requestBody,
-        });
-      } catch (error) {
-        throw transportError('Não foi possível iniciar a transmissão' +
-          (error && error.message ? ': ' + error.message : ''));
-      }
-      const httpStatusText = response.status
-        ? ' (HTTP ' + response.status + (response.statusText ? ' ' + response.statusText : '') + ')'
-        : '';
-      if (!response.ok) {
-        throw transportError('A transmissão falhou' + httpStatusText);
-      }
-      if (!response.body || !response.body.getReader) {
-        throw transportError('O navegador não conseguiu ler a resposta em fluxo' + httpStatusText);
-      }
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
-      let completed = false;
-      const consumeRecord = line => {
-        if (!line.trim()) return;
-        let event;
-        try {
-          event = JSON.parse(line);
-        } catch (error) {
-          throw new Error('O Bing Copilot enviou uma atualização inválida');
-        }
-        if (event.type === 'update') {
-          if (Array.isArray(event.blocks)) assistant.blocks = event.blocks;
-          if (Array.isArray(event.sources)) state.sources = event.sources;
-          updatePanel();
-          return;
-        }
-        if (event.type === 'error') {
-          const providerStatus = event.statusCode && !/HTTP\s*\d/i.test(String(event.error || ''))
-            ? ' (HTTP ' + event.statusCode + ')'
-            : '';
-          throw new Error((event.error || 'Não foi possível contactar o Bing Copilot') + providerStatus);
-        }
-        if (event.type === 'done') {
-          if (!event.conversation || !event.conversation.conversationId) {
-            throw new Error('O Bing Copilot concluiu sem uma resposta válida');
-          }
-          setConversation(event.conversation);
-          if (Array.isArray(event.blocks) && event.blocks.length) assistant.blocks = event.blocks;
-          else if (!assistant.blocks.length) throw new Error('Bing Copilot concluiu sem uma resposta válida');
-          assistant.streaming = false;
-          if (Array.isArray(event.sources)) state.sources = event.sources;
-          completed = true;
-          updatePanel();
-        }
-      };
-      while (true) {
-        let chunk;
-        try {
-          chunk = await reader.read();
-        } catch (error) {
-          throw transportError('A transmissão foi interrompida' +
-            (error && error.message ? ': ' + error.message : ''));
-        }
-        if (chunk.done) break;
-        buffer += decoder.decode(chunk.value, { stream: true });
-        let newline;
-        while ((newline = buffer.indexOf('\n')) >= 0) {
-          const line = buffer.slice(0, newline).replace(/\r$/, '');
-          buffer = buffer.slice(newline + 1);
-          consumeRecord(line);
-        }
-      }
-      buffer += decoder.decode();
-      if (buffer.trim()) consumeRecord(buffer);
-      if (!completed) throw transportError('A ligação terminou antes da conclusão');
     } catch (error) {
-      if (error && error.streamTransport) {
-        try {
-          await requestJsonFallback(error.message);
-        } catch (fallbackError) {
-          assistant.streaming = false;
-          state.error = String((fallbackError && fallbackError.message) || fallbackError);
-        }
-      } else {
-        assistant.streaming = false;
-        state.error = String((error && error.message) || error);
-      }
+      assistant.streaming = false;
+      state.error = String((error && error.message) || error);
     } finally {
       state.pending = false;
       updatePanel();
