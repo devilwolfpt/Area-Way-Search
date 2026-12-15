@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Explorar · Area Way</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="aw-layout.css">
+<script src="aw-config.js"></script>
+<style>
+.ex-section{margin-bottom:42px}
+.ex-section-title{font-family:var(--font-display);font-size:15px;font-weight:600;margin-bottom:16px;color:var(--text)}
+.ex-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(220px,100%),1fr));gap:12px}
+.ex-card{display:flex;align-items:center;gap:12px;min-width:0;padding:16px 18px;border-radius:var(--r-lg);background:var(--bg-card);border:1px solid var(--border-soft);cursor:pointer;transition:transform .12s,border-color .15s}
+.ex-card:hover{transform:translateY(-2px);border-color:var(--plasma-1)}
+.ex-card-ic{width:38px;height:38px;border-radius:50%;background:var(--bg-input);display:flex;align-items:center;justify-content:center;flex-shrink:0;color:var(--text-secondary)}
+.ex-card-ic svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.7}
+.ex-card-txt{min-width:0}
+.ex-card-title{font-size:13.5px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex-card-sub{font-size:11.5px;color:var(--text-tertiary);margin-top:2px}
+.ex-chips{display:flex;flex-wrap:wrap;gap:10px}
+.ex-chip{font-size:13px;color:var(--text-secondary);padding:9px 17px;border:1px solid var(--border-btn);border-radius:var(--r-pill);cursor:pointer;background:transparent;transition:background .15s,border-color .15s,color .15s}
+.ex-chip:hover{background:var(--bg-hover);color:var(--text);border-color:var(--plasma-1)}
+.ex-hero{font-size:13.5px;color:var(--text-tertiary);margin:26px 0 30px}
+.ex-searchbar-wrap{position:relative;max-width:640px;margin:-6px 0 34px;border-radius:var(--r-pill);padding:1.5px;background:linear-gradient(135deg,rgba(58,164,255,.4),rgba(176,107,255,.4));transition:background .25s,box-shadow .25s}
+.ex-searchbar-wrap:focus-within{background:var(--gradient);box-shadow:0 0 0 4px rgba(58,164,255,.10),0 14px 32px -16px rgba(58,164,255,.35)}
+.ex-searchbar{display:flex;align-items:center;gap:12px;background:var(--panel-solid);border-radius:var(--r-pill);padding:13px 20px}
+.ex-searchbar svg{width:17px;height:17px;stroke:var(--text-tertiary);fill:none;stroke-width:1.8;flex-shrink:0}
+.ex-searchbar input{flex:1;min-width:0;border:none;background:transparent;outline:none;font-size:16px;color:var(--text);font-family:inherit;letter-spacing:-.01em}
+.ex-searchbar input::placeholder{color:var(--text-tertiary)}
+@media(max-width:640px){
+  .ex-hero{margin:18px 0 22px}
+  .ex-chip{display:inline-flex;align-items:center;min-height:40px}
+  .ex-section{margin-bottom:32px}
+}
+.aw-logo img{height:30px;width:auto;display:block}.aw-logo img.logo-light{display:none}
+[data-theme=light] .aw-logo img.logo-dark{display:none}
+[data-theme=light] .aw-logo img.logo-light{display:block}
+</style>
+</head>
+<body>
+<canvas id="aw-mar" aria-hidden="true"></canvas>
+<div class="aw-shell">
+
+  <nav class="aw-sidebar">
+    <a class="aw-logo" href="index.html" title="Area Way">
+      <img class="logo-dark" src="logo-dark.png" alt="Area Way">
+      <img class="logo-light" src="logo-light.png" alt="Area Way">
+    </a>
+    <div class="aw-clock" data-aw-clock>13:59</div>
+    <div class="aw-nav">
+      <a class="aw-nav-item" href="index.html">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3" stroke-linecap="round"/></svg>
+        <span>Pesquisar</span>
+      </a>
+      <a class="aw-nav-item aw-nav-a" href="explorar.html">
+        <svg viewBox="0 0 24 24"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2z" stroke-linejoin="round"/></svg>
+        <span>Explorar</span>
+      </a>
+      <a class="aw-nav-item" href="guardados.html">
+        <svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4V3z" stroke-linejoin="round"/></svg>
+        <span>Guardados</span>
+      </a>
+    </div>
+    <div class="aw-sidebar-bottom">
+      <a class="aw-nav-item" href="definicoes.html">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" stroke-linejoin="round"/></svg>
+        <span>Definições</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="aw-main">
+    <div class="aw-hdr">
+      <h1>Explorar</h1>
+      <div style="display:flex;align-items:center;gap:14px">
+        <div class="aw-theme-toggle" id="g-theme-toggle" title="Alternar tema">
+          <svg id="g-theme-icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </div>
+        <div class="aw-tabs-preview" data-aw-tabs></div>
+      </div>
+    </div>
+
+    <div class="aw-body">
+      <div class="ex-hero">Descobre temas, tópicos em alta e ideias para pesquisar.</div>
+
+      <form id="ex-form" class="ex-searchbar-wrap">
+        <div class="ex-searchbar">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3" stroke-linecap="round"/></svg>
+          <input type="text" id="ex-input" placeholder="Pesquisar qualquer coisa…" autocomplete="off">
+        </div>
+        <div class="aw-sg" id="ex-sugg"></div>
+      </form>
+
+      <div class="ex-section">
+        <div class="ex-section-title">Em alta agora</div>
+        <div class="ex-grid" id="ex-trending"></div>
+      </div>
+
+      <div class="ex-section">
+        <div class="ex-section-title">Categorias</div>
+        <div class="ex-chips" id="ex-categories"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TRENDING = [
+  { title: "Inteligência Artificial", sub: "Tendência · Tecnologia", q: "inteligência artificial", icon: '<circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2" stroke-linecap="round" stroke-linejoin="round"/>' },
+  { title: "Arquitetura Moderna", sub: "Tendência · Design", q: "arquitetura moderna", icon: '<path d="M4 21V9l8-5 8 5v12M9 21v-7h6v7" stroke-linejoin="round"/>' },
+  { title: "Mercados Globais", sub: "Tendência · Finanças", q: "mercados financeiros hoje", icon: '<path d="M3 17l6-6 4 4 8-8M21 7v6h-6" stroke-linecap="round" stroke-linejoin="round"/>' },
+  { title: "Exploração Espacial", sub: "Tendência · Ciência", q: "exploração espacial", icon: '<circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 11-14 0 7 7 0 0114 0z"/>' },
+  { title: "Desporto", sub: "Tendência · Desporto", q: "resultados desportivos hoje", icon: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 010 18M12 3a14 14 0 000 18"/>' },
+  { title: "Saúde e Bem-estar", sub: "Tendência · Saúde", q: "saúde e bem-estar", icon: '<path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78L12 21l8.84-8.61a5.5 5.5 0 000-7.78z" stroke-linejoin="round"/>' }
+];
+
+const CATEGORIES = ["Tecnologia","Negócios","Ciência","Desporto","Saúde","Entretenimento","Viagens","Cultura","Política","Ambiente"];
+
+function escapeHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function goSearch(q) {
+  q = String(q || '').trim();
+  if (!q) return;
+  window.location.href = 'aw-search.html?q=' + encodeURIComponent(q) + '&tab=web';
+}
+
+const trendingEl = document.getElementById('ex-trending');
+trendingEl.innerHTML = TRENDING.map(t =>
+  '<div class="ex-card" data-q="' + escapeHtml(t.q) + '">' +
+    '<div class="ex-card-ic"><svg viewBox="0 0 24 24" stroke-width="1.7" fill="none" stroke="currentColor">' + t.icon + '</svg></div>' +
+    '<div class="ex-card-txt"><div class="ex-card-title">' + escapeHtml(t.title) + '</div><div class="ex-card-sub">' + escapeHtml(t.sub) + '</div></div>' +
+  '</div>'
+).join('');
+trendingEl.addEventListener('click', function(e) {
+  const card = e.target.closest('.ex-card');
+  if (card) goSearch(card.getAttribute('data-q'));
+});
+
+const catEl = document.getElementById('ex-categories');
+catEl.innerHTML = CATEGORIES.map(c => '<div class="ex-chip" data-q="' + escapeHtml(c) + '">' + escapeHtml(c) + '</div>').join('');
+catEl.addEventListener('click', function(e) {
+  const chip = e.target.closest('.ex-chip');
+  if (chip) goSearch(chip.getAttribute('data-q'));
+});
+
+document.addEventListener('DOMContentLoaded', function() {
+  const input = document.getElementById('ex-input');
+  if (window.AwSuggest) {
+    // Mesma deteção de região que as outras páginas (aw-search.html).
+    const lang = navigator.language || 'pt-PT';
+    window.AwSuggest.attach({
+      input: input,
+      dropdown: document.getElementById('ex-sugg'),
+      geo: { cc: (lang.split('-')[1] || '').toUpperCase(), mkt: lang },
+      onSubmit: goSearch,
+    });
+  }
+  document.getElementById('ex-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (!q) return;
+    if (window.AwSuggest) window.AwSuggest.remember(q);
+    goSearch(q);
+  });
+});
+</script>
+<script src="aw-cenas.js"></script>
+<script src="aw-mar-dados.js"></script>
+<script src="aw-mar-noite-dados.js"></script>
+<script src="aw-mar.js"></script>
+<script src="aw-cidade.js"></script>
+<script src="aw-floresta.js"></script>
+<script src="aw-suggest.js"></script>
+<script src="aw-tabs.js"></script>
+<script src="aw-context.js"></script>
+<script src="aw-widgets.js"></script>
+<script src="aw-inspect.js"></script>
+<script src="aw-layout.js"></script>
+<script src="aw-blocos.js"></script>
+<script src="aw-livre.js"></script>
+<script src="aw-editor.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Area Way Search - Web AI bridge",
+  "version": "1.0.0",
+  "description": "Connects Area Way Search to Google AI Mode and ChatGPT through your signed-in browser session.",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://www.google.com/*",
+    "https://google.com/*",
+    "https://www.google.pt/*",
+    "https://google.pt/*",
+    "https://chatgpt.com/*"
+  ],
+  "background": { "service_worker": "service-worker.js" },
+  "content_scripts": [
+    {
+      "matches": ["http://localhost/*", "http://127.0.0.1/*"],
+      "js": ["app-bridge.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.google.com/search*", "https://google.com/search*", "https://www.google.pt/search*", "https://google.pt/search*", "https://chatgpt.com/*"],
+      "js": ["google-page.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

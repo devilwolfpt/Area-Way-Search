@@ -1,0 +1,305 @@
+/* Area Way — sistema visual base: fundo plano e escuro, sem vidro nem
+   painéis flutuantes (ver Frame_181 de referência). Um único par de cores
+   em degradê fica reservado a acentos pontuais (botão primário, foco). */
+
+:root{
+  --void:#0a0a0d;
+  --bg:#0a0a0d;
+  --bg-side:#0a0a0d;
+  --panel:var(--bg-elevated);
+  --panel-solid:#0f0f13;
+  --bg-hover:rgba(255,255,255,.06);
+  --bg-card:#0d0e12;
+  --bg-block:rgba(13,14,18,.7);
+  --bg-elevated:#111217;
+  --bg-input:rgba(255,255,255,.06);
+  --text:#f2f2f4;
+  --text-secondary:#8b8c94;
+  --text-tertiary:#5a5b63;
+  --border:rgba(255,255,255,.1);
+  --border-soft:rgba(255,255,255,.07);
+  --border-btn:rgba(255,255,255,.15);
+  --border-btn-a:rgba(255,255,255,.34);
+  --shadow:rgba(0,0,0,.5);
+  --avatar-bg:#f2f2f4;
+  --avatar-text:#0a0a0d;
+
+  --plasma-1:#3aa4ff;   /* pesquisar — azul */
+  --plasma-2:#b06bff;   /* explorar — violeta */
+  --plasma-3:#ffb43e;   /* guardados — âmbar */
+  --gradient:linear-gradient(135deg,var(--plasma-1),var(--plasma-2));
+
+  /* Medida fluida: uma só variável para a margem lateral de todas as páginas,
+     outro para a largura do texto. O telemóvel encolhe, o ecrã largo estica,
+     e nada aqui precisa de um número fixo por ecrã. */
+  --pad:clamp(16px,3.4vw,40px);
+  --content:1180px;
+  --tap:44px;
+
+  --sidebar-w:clamp(88px,8.5vw,112px);
+  --r:10px;
+  --r-lg:16px;
+  --r-pill:999px;
+  /* Escala escolhida nas Definições (aw-config.js). O «zoom» do CSS amplia o
+     que já está desenhado e não toca nas unidades vw/vh, por isso as medidas
+     de vidro vêm de --aw-vw/--aw-vh, que o aw-config calcula com a escala. */
+  --aw-zoom:1;
+  /* O mar da página inicial é agora o fundo de toda a app: um `<canvas>` pintado
+     pelo aw-mar.js, com este degradê como chão enquanto o script não corre. Quem
+     escolher uma fotografia nas Definições escreve `--bg-img` no `<html>`, que
+     vence esta regra; ao limpar a escolha, o mar volta. */
+  --aw-linha:47.6%;
+  --ceu:linear-gradient(180deg,#5ebaed 0%,#6ac4ee 16%,#73ceea 29%,#86d8ec 36%,
+    #c8e2eb 42%,#98e0e9 calc(var(--aw-linha) - .1%),#5ed4e9 var(--aw-linha),
+    #4acbe9 49%,#1aa0e9 54%,#1292e9 57.5%,#1795e8 67.5%,#1fa4e7 77.5%,
+    #26aee6 87.5%,#2ab5e5 100%);
+  --bg-img:var(--ceu);
+  /* Tinta da moldura de vidro sobre o mar: o vidro fosco e a cor de quem escreve.
+     São os valores do tema escuro; o claro troca-os logo abaixo. */
+  --aw-veu:rgba(6,26,38,.42);
+  --aw-veu-borda:rgba(255,255,255,.14);
+  --aw-tinta:#eaf7fc;
+  --aw-tinta-suave:rgba(234,247,252,.74);
+  --font:'Inter',-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;
+  --font-display:'Space Grotesk','Inter',-apple-system,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+[data-theme=light]{
+  --void:#f6f6f8;
+  --bg:#f6f6f8;
+  --bg-side:#f6f6f8;
+  --panel:var(--bg-elevated);
+  --panel-solid:#ffffff;
+  --bg-hover:#ececef;
+  --bg-card:#fbfbfc;
+  --bg-block:rgba(251,251,252,.8);
+  --bg-elevated:#ffffff;
+  --bg-input:#eef0f2;
+  --text:#0a0a0d;
+  --text-secondary:#63646c;
+  --text-tertiary:#9b9ca3;
+  --border:rgba(10,10,13,.09);
+  --border-soft:rgba(10,10,13,.06);
+  --border-btn:rgba(10,10,13,.15);
+  --border-btn-a:rgba(10,10,13,.36);
+  --shadow:rgba(20,20,35,.12);
+  --avatar-bg:#0a0a0d;
+  --avatar-text:#fff;
+  --aw-veu:rgba(246,251,253,.52);
+  --aw-veu-borda:rgba(255,255,255,.6);
+  --aw-tinta:#062e3d;
+  --aw-tinta-suave:rgba(6,46,61,.66);
+}
+
+/* Quando o fundo é uma cor escolhida, o logótipo e o texto seguem a
+   **luminância do fundo** (postas por aw-cenas.js em `html`), e não o botão
+   claro/escuro: num fundo escuro tudo o que vive solto na página — o monograma
+   e o texto — é branco; num fundo claro, escuro. As classes têm mais
+   especificidade que `:root`/`[data-theme=light]`, por isso ganham sempre. */
+html.aw-fundo-escuro{color-scheme:dark;--text:#f4f5f8;--text-secondary:#c6c8d1;
+  --text-tertiary:#9a9ca6;--border:rgba(255,255,255,.14);--border-soft:rgba(255,255,255,.09);
+  --bg-hover:rgba(255,255,255,.08)}
+html.aw-fundo-claro{color-scheme:light;--text:#0a0a0d;--text-secondary:#41424a;
+  --text-tertiary:#6a6b73;--border:rgba(10,10,13,.14);--border-soft:rgba(10,10,13,.08);
+  --bg-hover:rgba(10,10,13,.06)}
+html.aw-fundo-escuro img.logo-light{display:none!important}
+html.aw-fundo-escuro img.logo-dark{display:block!important}
+html.aw-fundo-claro img.logo-dark{display:none!important}
+html.aw-fundo-claro img.logo-light{display:block!important}
+
+/* Ecrã grande: as linhas de texto têm um teto, mas a margem lateral cresce —
+   uma página de telemóvel alargada ao invés de letras minúsculas perdidas no
+   meio do preto. */
+@media(min-width:1600px){
+  :root{--content:1360px;--pad:clamp(32px,3vw,56px)}
+}
+
+/* Toque (dedo, não rato): todos os alvos sobem para os 44 px que o polegar
+   precisa. Só mexe no tamanho do alvo, nunca no desenho. */
+@media(pointer:coarse){
+  .aw-theme-toggle{width:var(--tap);height:var(--tap)}
+  .aw-theme-toggle svg{width:18px;height:18px}
+  .aw-nav-item{min-height:var(--tap);justify-content:center}
+  .aw-nav-item svg{width:21px;height:21px}
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+html{color-scheme:dark;zoom:var(--aw-zoom,1)}
+[data-theme=light] html,[data-theme=light]{color-scheme:light}
+body{
+  background:var(--bg);
+  background-image:var(--bg-img);
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+  background-attachment:fixed;
+  font-family:var(--font);
+  color:var(--text);
+  letter-spacing:-.01em;
+  -webkit-font-smoothing:antialiased;
+}
+a{text-decoration:none;color:inherit}
+img{max-width:100%;vertical-align:middle}
+/* Seleção de texto com a cor da marca — a mesma em todas as páginas. */
+::selection{background:color-mix(in srgb,var(--plasma-1) 33%,transparent)}
+
+.aw-shell{display:flex;min-height:var(--aw-vh,100vh);position:relative;z-index:1}
+
+/* ===== O mar como fundo de toda a app =====
+   O `<canvas id="aw-mar">` é pintado pelo aw-mar.js e fica fixo atrás da
+   página. O véu escurece só o suficiente para o texto se ler; com o mar
+   desenhado (`html.aw-ceu`, posto pelo próprio script) o véu quase desaparece,
+   porque as cores da cena são as medidas na referência e um escuro por cima
+   desviava-as. A moldura passa a vidro fosco sobre o mar. */
+#aw-mar{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(6,46,61,.04) 0%,rgba(6,46,61,.02) 24%,
+    rgba(4,32,58,.16) 58%,rgba(3,26,48,.34) 100%)}
+html.aw-ceu body::before{background:linear-gradient(180deg,rgba(6,46,61,0) 0 var(--aw-linha),
+  rgba(5,40,66,.02) 62%,rgba(4,34,60,.05) 100%)}
+/* Fundo a cor sólida: sem cena desenhada nem foto, o véu é um esbatido uniforme
+   e leve — a cor chosen lê-se quase tal e qual, e o texto fica nas molduras de
+   vidro fosco, por isso não precisa de escurecer o pé da página. */
+html.aw-cor body::before{background:linear-gradient(180deg,rgba(0,0,0,.02),rgba(0,0,0,.08))}
+.aw-sidebar,
+.aw-shell[data-aw-layout] .aw-bar-esquerda,
+.aw-shell[data-aw-layout] .aw-bar-direita,
+.aw-shell[data-aw-layout] .aw-bar-baixo{
+  background:var(--aw-veu);
+  -webkit-backdrop-filter:blur(16px) saturate(1.15);
+  backdrop-filter:blur(16px) saturate(1.15);
+  border-color:var(--aw-veu-borda);
+}
+.aw-shell[data-aw-layout] .aw-bar-cima{border-color:transparent}
+.aw-sidebar .aw-nav-item,.aw-bar .aw-nav-item{color:var(--aw-tinta-suave)}
+.aw-sidebar .aw-nav-item:hover,.aw-bar .aw-nav-item:hover{color:var(--aw-tinta)}
+.aw-sidebar .aw-nav-item.aw-nav-a,.aw-bar .aw-nav-item.aw-nav-a{color:var(--aw-tinta)}
+.aw-sidebar .aw-nav-item.aw-nav-a svg,.aw-bar .aw-nav-item.aw-nav-a svg{stroke:var(--aw-tinta)}
+.aw-clock{background:var(--aw-veu-borda);border-color:var(--aw-veu-borda);color:var(--aw-tinta)}
+.aw-theme-toggle{background:var(--aw-veu);border-color:var(--aw-veu-borda);color:var(--aw-tinta)}
+.aw-theme-toggle:hover{background:var(--aw-veu-borda)}
+@media(max-width:860px){
+  /* Em estreito as duas barras laterais passam a uma fila só: sem crescerem,
+     o véu acabava a meio do céu e a moldura parecia um cartão largado ali. */
+  .aw-bar-esquerda,.aw-bar-direita{flex:1 1 auto}
+}
+
+/* ===== Barra lateral ===== */
+.aw-sidebar{
+  width:var(--sidebar-w);flex-shrink:0;
+  display:flex;flex-direction:column;align-items:center;
+  padding:22px 0 18px;
+  position:sticky;top:0;
+  height:var(--aw-vh,100vh);
+  background:var(--bg-side);
+  border-right:1px solid var(--border);
+}
+.aw-logo{margin-bottom:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.aw-logo img{height:30px;width:auto;display:block}
+.aw-logo img.logo-light{display:none}
+[data-theme=light] .aw-logo img.logo-dark{display:none}
+[data-theme=light] .aw-logo img.logo-light{display:block}
+
+.aw-clock{
+  font-family:var(--mono);font-size:12.5px;letter-spacing:.02em;color:var(--text-secondary);
+  background:var(--bg-input);border:1px solid var(--border-soft);border-radius:var(--r-pill);
+  padding:6px 13px;margin-bottom:30px;
+}
+
+.aw-nav{display:flex;flex-direction:column;gap:22px;align-items:center;width:100%;padding:0 12px}
+.aw-nav-item{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  cursor:pointer;color:var(--text-tertiary);
+  transition:color .15s;
+}
+.aw-nav-item svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.6}
+.aw-nav-item span{font-size:10.5px;font-weight:500;letter-spacing:.01em}
+.aw-nav-item:hover{color:var(--text-secondary)}
+.aw-nav-item.aw-nav-a{color:var(--text)}
+.aw-nav-item.aw-nav-a svg{stroke:var(--text)}
+.aw-sidebar-bottom{margin-top:auto;width:100%;padding:0 12px}
+
+/* ===== Coluna principal ===== */
+.aw-main{flex:1;min-width:0;display:flex;flex-direction:column}
+.aw-hdr{display:flex;align-items:center;justify-content:space-between;gap:clamp(12px,3vw,20px);padding:clamp(18px,3vw,30px) var(--pad) 18px;flex-wrap:wrap}
+.aw-hdr h1{font-family:var(--font-display);font-size:clamp(17px,2.6vw,21px);font-weight:600;letter-spacing:-.01em}
+.aw-theme-toggle{width:34px;height:34px;border-radius:50%;background:var(--bg-input);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-secondary);transition:background .15s;flex-shrink:0;border:1px solid var(--border-soft)}
+.aw-theme-toggle:hover{background:var(--bg-hover)}
+.aw-theme-toggle svg{width:16px;height:16px;fill:currentColor}
+
+.aw-body{max-width:var(--content);margin:0 auto;padding:0 var(--pad) 40px;width:100%;flex:1}
+
+@media(max-width:860px){
+  /* No telemóvel não há 104 px à espera ao lado: a barra vira pé de página e
+     sai do fluxo, por isso a coluna principal passa a usar a largura toda e
+     cede espaço em baixo para nada ficar tapado pelo polegar. */
+  .aw-sidebar{
+    position:fixed;top:auto;bottom:0;left:0;right:0;
+    width:auto;height:auto;flex-direction:row;align-items:stretch;
+    justify-content:space-around;
+    padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));
+    border-right:none;border-top:1px solid var(--border);
+    z-index:60;
+  }
+  .aw-logo,.aw-clock{display:none}
+  .aw-nav{flex-direction:row;gap:0;width:auto;padding:0;align-items:stretch}
+  .aw-nav-item{flex:1;min-height:52px;padding:6px 4px;gap:4px}
+  .aw-nav-item span{font-size:10px}
+  .aw-sidebar-bottom{margin:0;width:auto;padding:0}
+  .aw-sidebar-bottom .aw-nav-item{flex:0 0 auto;padding:6px 14px}
+  .aw-main{padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+  .aw-hdr{padding-top:16px}
+}
+
+/* ===== Widget "tabs guardadas" — mosaico das últimas páginas guardadas,
+   canto superior direito. Ver aw-tabs.js. Aberto = vai para guardados.html. */
+.aw-tabs-preview{
+  width:132px;height:118px;flex-shrink:0;position:relative;cursor:pointer;
+  border-radius:var(--r-lg);overflow:hidden;background:var(--bg-card);
+  border:1px solid var(--border-soft);
+}
+.aw-tabs-preview:hover .aw-tabs-tile{filter:brightness(1.08)}
+.aw-tabs-accent{
+  position:absolute;inset:0;
+  background:linear-gradient(135deg,transparent 42%,var(--bg-hover) 42%);
+  opacity:.7;
+}
+.aw-tabs-tile{
+  position:absolute;border-radius:9px;overflow:hidden;
+  box-shadow:0 6px 14px -6px rgba(0,0,0,.5);
+  background:var(--bg-input);border:1px solid var(--border-soft);
+  transition:filter .15s;
+}
+.aw-tabs-tile img{width:100%;height:100%;object-fit:cover;display:block}
+.aw-tabs-tile.aw-tabs-fallback{display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-size:15px;font-weight:600;color:var(--text-secondary)}
+.aw-tabs-empty{
+  width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;color:var(--text-tertiary);
+}
+/* Sem nada guardado o mosaico não é um cartão: é só o marcador e a palavra,
+   para não haver um quadrado desenhado a prometer o que ainda não existe. */
+.aw-tabs-preview:has(.aw-tabs-empty){background:transparent;border-color:transparent}
+.aw-tabs-empty svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6}
+.aw-tabs-empty span{font-size:10.5px;font-weight:500}
+@media(max-width:1050px){.aw-tabs-preview{display:none}}
+
+/* ===== Polimento global: acessibilidade e scrollbars ===== */
+
+/* Foco visível e consistente para navegação por teclado — só aparece com
+   teclado (:focus-visible), nunca com rato. */
+:focus-visible{outline:2px solid var(--plasma-1);outline-offset:2px;border-radius:4px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline-offset:1px}
+
+/* Scrollbars discretas, na paleta do tema (Webkit + Firefox). */
+*{scrollbar-width:thin;scrollbar-color:var(--border-btn) transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border-btn);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:var(--text-tertiary);background-clip:padding-box;border:2px solid transparent}
+
+/* Quem prefere menos movimento não vê transições nem animações — a
+   interface continua igualmente utilizável. */
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}

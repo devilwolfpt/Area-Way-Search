@@ -1,0 +1,119 @@
+/* aw-layout.css — a geometria das quatro bordas.
+
+   Carrega-se depois do shared.css nas páginas que o têm, e é a única folha do
+   género na página de resultados, que traz as suas regras em linha. Só actua
+   num shell que o aw-layout.js montou (assinado com data-aw-layout), por isso
+   uma página sem JavaScript fica exactamente como estava. */
+
+.aw-shell[data-aw-layout]{display:flex;flex-direction:column;min-height:var(--aw-vh,100vh)}
+.aw-shell[data-aw-layout] .aw-rows{display:flex;align-items:stretch;flex:1;min-height:0}
+.aw-rows>.aw-main{flex:1;min-width:0;order:3}
+
+/* ===== Barras ===== */
+.aw-bar{display:flex;align-items:center;gap:14px;flex-shrink:0;background:var(--bg-side);z-index:5}
+/* Uma borda sem peças não é nada: desaparece, senão comia largura e altura à
+   coluna. No modo de edição volta sempre, porque é para lá que se arrasta. */
+.aw-bar:empty{display:none}
+.aw-bar-cima,.aw-bar-baixo{flex-direction:row;padding:9px var(--pad)}
+.aw-bar-cima{justify-content:flex-end;position:sticky;top:0;border-bottom:1px solid var(--border)}
+.aw-bar-baixo{justify-content:flex-start;position:sticky;bottom:0;border-top:1px solid var(--border)}
+
+/* Quando a página não tem canto superior direito e a barra de cima fica no
+   topo do shell, ela encolhe para a direita: uma borda com duas peças não tem
+   de pintar uma faixa ao largo da página inteira. */
+.aw-shell[data-aw-layout]>.aw-bar-cima{align-self:flex-end;padding:9px var(--pad) 9px 14px}
+/* Metida no cabeçalho da página — que é onde ela vive em quase todas — a barra
+   passa a ser mais um item daquela linha: sem fundo, sem risco e sem pegada
+   própria, que o espaço é o que o cabeçalho já reparte. */
+.aw-main .aw-bar-cima{position:static;padding:0;border-bottom:none;background:transparent;gap:14px}
+
+/* As laterais abrem a coluna, encostadas ao cimo da janela: a barra de cima,
+   que em quase todas as páginas vive no cabeçalho desta, não lhe come altura. */
+.aw-bar-esquerda,.aw-bar-direita{
+  flex-direction:column;align-items:center;justify-content:flex-start;
+  width:var(--sidebar-w);flex-shrink:0;padding:22px 12px 18px;gap:22px;
+  position:sticky;top:var(--aw-cima,0px);
+  height:calc(var(--aw-vh,100vh) - var(--aw-cima,0px) - var(--aw-baixo,0px));
+  overflow-y:auto;
+}
+.aw-bar-esquerda{order:1;border-right:1px solid var(--border)}
+.aw-bar-direita{order:2;border-left:1px solid var(--border)}
+
+/* A última peça de uma barra vertical fica no fundo, porque é assim que o
+   logótipo, o relógio e os ícones se repartem desde sempre sem nada ter de se
+   medir: o lugar na fila decide-se apenas arrastando. Só vale numa barra com
+   três peças ou mais — com duas, uma no cimo e outra no pé não foi escolha de
+   ninguém. */
+.aw-bar-esquerda>.aw-peca:last-child:nth-child(n+3),
+.aw-bar-direita>.aw-peca:last-child:nth-child(n+3){margin-top:auto}
+
+/* Dentro de uma barra é a barra que decide o espaço: as margens que as peças
+   traziam do cabeçalho antigo desaparecem. */
+.aw-bar .aw-logo,.aw-bar .aw-clock{margin:0}
+
+/* A coluna principal cede a altura que as barras comem ao ecrã e deixa espaço
+   por baixo quando há barra de baixo, para nada ficar tapado. */
+.aw-shell[data-aw-layout] .aw-main{
+  min-height:calc(var(--aw-vh,100vh) - var(--aw-cima,0px) - var(--aw-baixo,0px));
+  padding-bottom:var(--aw-baixo,0px);
+}
+
+/* ===== Modo de edição (só na pré-visualização das Definições) ===== */
+.aw-shell[data-aw-edit] .aw-bar{display:flex;outline:1px dashed var(--border-btn);outline-offset:-1px}
+.aw-shell[data-aw-edit] .aw-bar-cima,.aw-shell[data-aw-edit] .aw-bar-baixo{min-height:48px}
+.aw-shell[data-aw-edit] .aw-bar-esquerda,.aw-shell[data-aw-edit] .aw-bar-direita{min-width:74px}
+.aw-shell[data-aw-edit] .aw-peca{cursor:grab;outline:1px dashed var(--border-btn-a);outline-offset:3px;border-radius:var(--r)}
+/* O mosaico das guardadas desaparece abaixo dos 1050 px, por regra da página.
+   No modo de arrasto volta, porque uma peça que não se vê não se pode agarrar. */
+.aw-shell[data-aw-edit] .aw-tabs-preview{display:block}
+.aw-shell[data-aw-edit] .aw-peca:focus-visible{outline:2px solid var(--plasma-1);outline-offset:3px}
+.aw-bar-fora{background:var(--bg-hover)}
+.aw-peca-a{opacity:.4}
+.aw-peca-selecionada{outline:2px solid var(--plasma-1)!important;outline-offset:3px}
+
+/* ===== Estreito ===== */
+/* Não há 104 px à espera ao lado, mas cada borda continua a ser um lugar
+   próprio onde se larga uma peça. As linhas deixam de ser uma caixa
+   (`display:contents`) e as barras passam a filhos directos de um shell que
+   enrola: as laterais cabem numa só fila, colada ao cimo da janela, e só o
+   conteúdo e a barra de baixo ocupam a linha inteira. Uma borda por linha era
+   três faixas empilhadas em cima do texto. */
+@media(max-width:860px){
+  .aw-shell[data-aw-layout]{flex-direction:row;flex-wrap:wrap;align-items:stretch;align-content:flex-start}
+  .aw-shell[data-aw-layout] .aw-rows{display:contents}
+  .aw-bar-cima{order:1}
+  .aw-bar-esquerda{order:2}
+  .aw-bar-direita{order:3}
+  .aw-rows>.aw-main{order:4;flex:1 1 100%}
+  .aw-bar-baixo{order:5;flex:1 1 100%}
+
+  .aw-bar-esquerda,.aw-bar-direita{
+    width:auto;height:auto;flex:0 1 auto;min-width:0;flex-direction:row;
+    justify-content:flex-start;align-items:center;
+    position:sticky;top:0;padding:4px 6px;gap:0;overflow:visible;
+    border-right:none;border-left:none;
+  }
+  .aw-bar-esquerda>.aw-peca:last-child:nth-child(n+3),
+  .aw-bar-direita>.aw-peca:last-child:nth-child(n+3){margin-top:0}
+  /* Na fila só os ícones de navegação se esticam, que é para isso que servem
+     os 44 px do polegar. O logótipo e o relógio ficam pelo tamanho que têm —
+     esticados, o pastilha da hora virava uma barra de 300 px. */
+  .aw-bar-esquerda>.aw-peca,.aw-bar-direita>.aw-peca{min-height:var(--tap);padding:6px 4px}
+  .aw-bar-esquerda>.aw-nav-item,.aw-bar-direita>.aw-nav-item{flex:1;min-height:52px}
+  /* A marca e a hora viviam escondidas na barra lateral antiga, que cedia o
+     lugar aos ícones. Agora que são peças numa fila própria, voltam a
+     mostrar-se — é o que faz sentido quando é a pessoa que as pôs ali. */
+  .aw-bar .aw-logo,.aw-bar .aw-clock{display:flex}
+  .aw-bar-esquerda .aw-tabs-preview,.aw-bar-direita .aw-tabs-preview{transform:scale(.72);transform-origin:center}
+  .aw-bar-cima,.aw-bar-baixo{position:static;padding:6px 10px}
+  /* Na fila enrolada a barra volta a ocupar o lugar que lhe derem: alinhada
+     no cimo da linha, e não encostada ao fundo dela. */
+  .aw-shell[data-aw-layout]>.aw-bar-cima{align-self:auto}
+  /* O risco de separação é um só, por baixo da fila toda: cada barra estica à
+     altura da fila, por isso os riscos de cima e das laterais coincidem. */
+  .aw-bar-cima,.aw-bar-esquerda,.aw-bar-direita{border-bottom:1px solid var(--border)}
+  .aw-shell[data-aw-layout] .aw-main{padding-bottom:0;min-height:0}
+  /* No arrasto uma borda vazia também se mostra, e vazia não tem largura
+     nenhuma: estes 84 px são o sítio onde se pode largar. */
+  .aw-shell[data-aw-edit] .aw-bar-esquerda,.aw-shell[data-aw-edit] .aw-bar-direita{min-width:84px}
+}
