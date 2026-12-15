@@ -2108,7 +2108,10 @@ async function searchAreaWay2Stream(args, signal, onResult, onSummary) {
   if (g_geo.mkt) p.set('mkt', g_geo.mkt);
   if (g_tz) p.set('tz', g_tz);
   const res = await fetch('/.netlify/functions/search-stream?' + p.toString(), signal ? { signal } : undefined);
-  if (!res.ok) throw new Error('Erro ' + res.status + ' a contactar a pesquisa');
+  if (!res.ok) {
+    if (res.status >= 500) return await searchAreaWay2(args, signal);
+    throw new Error('Erro ' + res.status + ' a contactar a pesquisa');
+  }
   if (!res.body || !res.body.getReader) return await searchAreaWay2(args, signal);
 
   const reader = res.body.getReader();
