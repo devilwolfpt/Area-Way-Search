@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Area Way Search 2</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="aw-layout.css">
+<script src="aw-config.js"></script>
+<style>
+/* A inicial é o cartaz da casa — o mar e o céu do SVG de referência, o monograma
+   cortado pela linha de água, a barra branca, os cartões escuros e a faixa azul.
+   O que aqui se vê é o que existe: cada controlo faz alguma coisa e nenhuma
+   palavra promete o que a página não tem. */
+
+/* O mar, o céu, as nuvens, o véu e a moldura de vidro vivem agora em `shared.css`,
+   partilhados por toda a app: esta página só acrescenta o que é seu. */
+
+/* O nome da casa escrito por baixo da marca, como na referência. É um `strong`,
+   não um `span`, de propósito: o motor de layout troca o texto de um `span`
+   pela palavra que a pessoa guardar como rótulo da peça, e aqui o que se lê é
+   o nome da marca. */
+.aw-logo{flex-direction:column;gap:5px}
+.aw-mar{font-family:var(--font-display);font-size:12.5px;font-weight:700;
+  letter-spacing:-.01em;color:var(--aw-tinta);text-shadow:0 1px 8px rgba(3,26,48,.3)}
+
+.home-main{position:relative;display:flex;flex-direction:column;overflow-x:clip;
+  padding:0 clamp(16px,4vw,40px)}
+.home-box{flex:1;display:flex;flex-direction:column;align-items:center;width:100%;
+  max-width:1080px;margin:0 auto;padding-bottom:clamp(16px,3vh,30px)}
+.home-topbar{position:absolute;top:0;right:0;padding:16px var(--pad);z-index:2;
+  display:flex;align-items:flex-start;gap:14px}
+.home-topbar:empty{display:none}
+/* Sem nada guardado, o mosaico do canto direito encolhe até ao marcador: na
+   referência aquele canto está vazio, e um quadrado de 132×118 com a palavra
+   «Separadores guardados» era o que mais se via nele. Continua a ser o mesmo
+   botão — só passa a ter o tamanho do que mostra, como o interruptor de tema
+   ao lado. */
+.home-topbar .aw-tabs-preview:has(.aw-tabs-empty){
+  width:auto;height:auto;padding:9px;border-radius:50%;
+  background:var(--aw-veu);border:1px solid var(--aw-veu-borda)}
+.home-topbar .aw-tabs-empty span{display:none}
+.home-topbar .aw-tabs-empty svg{width:18px;height:18px;stroke:var(--aw-tinta)}
+/* O «Entrar» da referência, no canto direito: 108×30, verde-petróleo da casa.
+   Entrar, aqui, é entrar num endereço — escreve-lo na barra e ir buscá-lo ao
+   painel. Não há contas neste produto, por isso não há promessa de conta. */
+.home-entrar{order:3;flex-shrink:0;height:30px;padding:0 18px;border:none;
+  border-radius:var(--r-pill);background:#075c70;color:#fff;font:inherit;font-size:12px;
+  font-weight:600;cursor:pointer;box-shadow:0 6px 16px -8px rgba(3,26,48,.6);
+  transition:filter .15s,transform .15s}
+.home-entrar:hover{filter:brightness(1.12)}
+.home-entrar:active{transform:scale(.98)}
+
+@keyframes home-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ===== O monograma ===== */
+/* A cena começa no monograma e desce até à barra; é o meio da barra que
+   `alinharCenario()` pousa na linha de água. O valor daqui é só o primeiro
+   desenho, antes de a página estar medida, e já vai a esse sítio. */
+.home-cenario{--g:clamp(150px,17vw,232px);
+  display:flex;flex-direction:column;align-items:center;
+  margin-top:clamp(18px,calc(47.6vh - 180px),420px);
+  animation:home-rise .55s ease-out both}
+.home-glifo{width:var(--g)}
+.home-glifo img{display:block;width:100%;height:auto}
+/* O glifo é uma peça da página, não do cenário: uma só cor por tema, preto no
+   claro (`logo-light.png`), branco no escuro (`logo-dark.png`). */
+.home-glifo img.logo-light,.home-faixa img.logo-light{display:none}
+[data-theme=light] .home-glifo img.logo-dark,
+[data-theme=light] .home-faixa img.logo-dark{display:none}
+[data-theme=light] .home-glifo img.logo-light,
+[data-theme=light] .home-faixa img.logo-light{display:block}
+
+/* ===== A barra ===== */
+/* A superfície da barra segue o tema, como o resto da casa: branca no claro
+   (`--bg-elevated`), grafite no escuro, com tinta e controlos a acompanhar. */
+.home-form{width:100%;max-width:600px;margin-top:clamp(14px,3.6vh,34px);position:relative;z-index:20;
+  animation:home-rise .55s .11s ease-out both}
+.home-searchbar{display:flex;align-items:center;gap:2px;
+  background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--r-pill);padding:7px 7px 7px 6px;
+  box-shadow:0 1px 5px rgba(3,26,48,.16),0 14px 34px -16px rgba(3,26,48,.5);
+  transition:box-shadow .2s,background .2s,border-color .2s}
+.home-searchbar:focus-within{box-shadow:0 1px 5px rgba(3,26,48,.16),0 18px 44px -14px rgba(3,26,48,.62)}
+.home-searchbar input{flex:1;min-width:0;border:none;background:transparent;outline:none;
+  font-size:16px;color:var(--text);font-family:inherit;letter-spacing:-.01em;padding:0 6px}
+.home-searchbar input::placeholder{color:var(--text-secondary)}
+.home-mais,.home-mic,.home-go{width:40px;height:40px;flex-shrink:0;display:flex;align-items:center;
+  justify-content:center;border:none;border-radius:50%;background:none;color:var(--text-secondary);cursor:pointer;
+  transition:background .15s,color .15s,transform .15s}
+.home-mais:hover,.home-mic:hover{background:var(--bg-hover);color:var(--text)}
+.home-mais:active,.home-mic:active,.home-go:active{transform:scale(.94)}
+.home-mais svg,.home-mic svg,.home-go svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9}
+.home-mic-on{color:#3aa4ff!important}
+.home-mic-on svg{animation:home-pulso 1.1s ease-in-out infinite}
+@keyframes home-pulso{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+/* O «Pesquisar» é o único disco colorido da barra: um ícone, sem palavra escrita. */
+.home-go{background:linear-gradient(135deg,var(--plasma-1),var(--plasma-2));color:#fff}
+.home-go:hover{filter:brightness(1.08);background:linear-gradient(135deg,var(--plasma-1),var(--plasma-2))}
+/* O «Modo IA» são 118×40 de cinza-claro com o nome escrito, como na
+   referência. É um interruptor, não um enfeite: `aria-pressed`, guardado em
+   `aw-modo-ia`, e a página de resultados abre com o resumo da web já expandido
+   e a primeira pergunta do «As pessoas também perguntam» respondida. */
+.home-ia{display:inline-flex;align-items:center;gap:7px;flex-shrink:0;height:40px;
+  padding:0 15px;border:none;border-radius:20px;background:var(--bg-input);color:var(--text);
+  font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;
+  transition:background .15s,color .15s}
+.home-ia:hover{background:var(--bg-hover)}
+.home-ia svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.9}
+.home-ia .home-ia-faisca{fill:currentColor;stroke:none}
+.home-ia[aria-pressed=true]{background:#075c70;color:#fff}
+.home-ia:focus-visible{outline:2px solid var(--plasma-1);outline-offset:2px}
+
+/* ===== Os dois cartões de acção ===== */
+/* 240×56, raio 14, `#282828`, intervalo 14, medalha a 25 e o texto a 56 do
+   bordo — as medidas do SVG. Cada um faz uma coisa que se vê acontecer. */
+.home-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;width:100%;
+  max-width:600px;margin-top:clamp(12px,2.2vh,20px);
+  animation:home-rise .55s .13s ease-out both}
+.home-cta-cartao{flex:1 1 240px;max-width:282px;display:flex;align-items:center;gap:14px;
+  min-height:56px;padding:0 16px;border:none;border-radius:14px;background:#282828;
+  color:#fff;font:inherit;text-align:left;cursor:pointer;
+  box-shadow:0 10px 26px -18px rgba(3,26,48,.8);transition:background .15s,box-shadow .15s}
+.home-cta-cartao:hover{background:#313131}
+.home-cta-cartao:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.home-cta-cartao[aria-pressed=true]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
+.home-cta-medalha{width:26px;height:26px;flex-shrink:0;display:flex;align-items:center;
+  justify-content:center;color:#fff}
+.home-cta-medalha svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
+.home-cta-medalha .home-ia-faisca{fill:currentColor;stroke:none}
+.home-cta-texto{display:flex;flex-direction:column;gap:2px;min-width:0}
+.home-cta-texto strong{font-size:13.5px;font-weight:600;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.home-cta-texto span{font-size:11.5px;color:#c4c7c5;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis}
+
+/* ===== Os separadores ===== */
+/* Pílulas translúcidas sobre o mar; a escolhida passa a branca com a tinta
+   esverdeada da referência. */
+.home-fila{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+  margin-top:clamp(12px,2.4vh,22px);animation:home-rise .55s .17s ease-out both}
+.home-tab{border:none;cursor:pointer;font:inherit;font-size:12px;font-weight:500;letter-spacing:-.005em;
+  color:#fff;padding:6px 16px;min-height:30px;border-radius:var(--r-pill);
+  background:rgba(255,255,255,.2);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  text-shadow:0 1px 6px rgba(3,26,48,.35);transition:background .15s,color .15s}
+.home-tab:hover{background:rgba(255,255,255,.34)}
+.home-tab[aria-pressed=true]{background:#fff;color:#075c70;text-shadow:none;font-weight:700;
+  box-shadow:0 6px 18px -8px rgba(3,26,48,.5)}
+.home-tab:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* ===== A faixa ===== */
+/* 1240×100 com raio 20 na referência, a marca quase a preencher a altura e o
+   botão branco de 40 encostado à direita. */
+.home-faixa{margin-top:auto;width:100%;display:flex;align-items:center;min-height:100px;
+  gap:clamp(14px,2.4vw,26px);padding:14px clamp(18px,2.6vw,32px);
+  border-radius:20px;background:linear-gradient(100deg,#084f9e 0%,#0b6fc6 46%,#2da3e4 100%);
+  box-shadow:0 20px 44px -24px rgba(3,26,48,.62)}
+.home-faixa img{width:clamp(56px,8.4vw,112px);height:auto;flex-shrink:0}
+.home-faixa-texto{display:flex;flex-direction:column;gap:4px;min-width:0}
+.home-faixa-texto strong{font-family:var(--font-display);font-size:clamp(16px,1.5vw,20px);
+  font-weight:700;letter-spacing:-.02em;color:#f2fbf8}
+.home-faixa-texto span{font-size:12.5px;color:#e6f6f2}
+.home-faixa-btn{margin-left:auto;flex-shrink:0;display:inline-flex;align-items:center;
+  justify-content:center;height:40px;padding:0 clamp(16px,2vw,24px);border-radius:var(--r-pill);
+  background:#fff;color:#075c70;font-size:13px;font-weight:600;
+  transition:box-shadow .15s,transform .15s}
+.home-faixa-btn:hover{box-shadow:0 8px 20px -8px rgba(0,0,0,.4)}
+.home-faixa-btn:active{transform:scale(.98)}
+
+/* ===== O rodapé ===== */
+.home-rodape{margin-top:clamp(12px,2.4vh,22px);display:flex;flex-wrap:wrap;align-items:center;
+  justify-content:center;gap:9px;font-size:11.5px;color:rgba(255,255,255,.9);
+  text-shadow:0 1px 8px rgba(3,26,48,.45)}
+.home-rodape a:hover{text-decoration:underline;text-underline-offset:3px}
+.home-rodape span{opacity:.45}
+.home-rodape-btn{border:none;background:none;font:inherit;font-size:11.5px;
+  color:rgba(255,255,255,.9);cursor:pointer;padding:2px;text-shadow:inherit}
+.home-rodape-btn:hover{text-decoration:underline;text-underline-offset:3px}
+/* O botão do rodapé que abre a folha «Personalizar» do aw-cenas.js. É uma pill
+   com o nome, como o «Customize» do Chrome — um circulo mudo ao lado de
+   «atalhos de teclado» não dizia o que fazia. */
+.home-pincel{display:inline-flex;align-items:center;gap:6px;height:26px;
+  padding:0 11px 0 8px;margin-left:6px;border-radius:var(--r-pill);
+  border:1px solid rgba(255,255,255,.28);background:rgba(6,26,38,.28);
+  color:rgba(255,255,255,.92);font:inherit;font-size:11.5px;cursor:pointer;
+  text-shadow:inherit;transition:background .15s,transform .15s}
+.home-pincel:hover{background:rgba(6,26,38,.5)}
+.home-pincel:active{transform:scale(.97)}
+.home-pincel svg{width:15px;height:15px;fill:currentColor}
+/* ===== A folha «Personalizar» =====
+   Ao jeito da folha de personalização do Chrome: desliza pela direita, com o
+   nome e o fecho no topo e as opções em secções de nome normal. Cada opção
+   pinta o que faz — a cena é o próprio céu, a paleta é a página em pequeno.
+   Os tokens `--pz-*` são próprios porque a folha tem de se ler sobre
+   **qualquer** fundo: acompanham o tema e, por cima dele, a luminância da cor
+   escolhida (`aw-fundo-escuro`/`aw-fundo-claro`, postos pelo aw-cenas.js). */
+:root,html.aw-fundo-escuro{--pz-larg:384px;--pz-fundo:rgba(16,18,23,.88);--pz-chao:#12141a;
+  --pz-tinta:#f4f5f8;--pz-suave:#a2a4ad;--pz-borda:rgba(255,255,255,.14);
+  --pz-chip:rgba(255,255,255,.06);--pz-chip-a:rgba(255,255,255,.13);--pz-erro:#ff9c8a}
+[data-theme=light],html.aw-fundo-claro{--pz-fundo:rgba(250,250,251,.92);--pz-chao:#fff;
+  --pz-tinta:#0a0a0d;--pz-suave:#5f6169;--pz-borda:rgba(10,10,13,.12);
+  --pz-chip:rgba(10,10,13,.05);--pz-chip-a:rgba(10,10,13,.09);--pz-erro:#b3261e}
+.aw-pz{position:fixed;z-index:70;top:0;right:0;bottom:0;width:var(--pz-larg);
+  display:flex;flex-direction:column;
+  background:var(--pz-fundo);-webkit-backdrop-filter:blur(26px) saturate(1.4);
+  backdrop-filter:blur(26px) saturate(1.4);
+  border-left:1px solid var(--pz-borda);box-shadow:-30px 0 70px -35px rgba(0,0,0,.6);
+  transform:translateX(101%);transition:transform .3s cubic-bezier(.2,0,0,1)}
+.aw-pz.aw-pz-dentro{transform:none}
+.aw-pz[hidden]{display:none}
+.aw-pz-cabeca{display:flex;align-items:center;padding:20px 14px 6px 24px}
+.aw-pz-cabeca-nome{font-family:var(--font-display);font-size:20px;font-weight:600;
+  letter-spacing:-.015em;color:var(--pz-tinta)}
+.aw-pz-fecho{margin-left:auto;width:36px;height:36px;border-radius:50%;border:none;
+  background:none;color:var(--pz-suave);cursor:pointer;display:grid;place-items:center;
+  transition:background .15s,color .15s}
+.aw-pz-fecho:hover{background:var(--pz-chip-a);color:var(--pz-tinta)}
+.aw-pz-fecho svg{width:18px;height:18px;fill:currentColor}
+.aw-pz-corpo{flex:1;overflow-y:auto;padding:0 14px 30px 24px}
+/* Os separadores, como no painel do Chrome: rótulos simples, o ativo com o
+   traço na cor de destaque. Só um painel se mostra de cada vez — a
+   personalização não se vê toda junta de uma vez. */
+.aw-pz-abas{display:flex;gap:4px;padding:0 14px 0 24px;flex:none;
+  border-bottom:1px solid var(--pz-borda)}
+.aw-pz-aba{position:relative;border:none;background:none;cursor:pointer;font:inherit;
+  font-size:13.5px;font-weight:500;color:var(--pz-suave);padding:11px 12px 13px;
+  border-radius:9px 9px 0 0;transition:color .15s,background .15s}
+.aw-pz-aba:hover{color:var(--pz-tinta);background:var(--pz-chip)}
+.aw-pz-aba:focus-visible{outline:2px solid var(--plasma-1);outline-offset:-2px}
+.aw-pz-aba-dentro{color:var(--pz-tinta);font-weight:600}
+.aw-pz-aba-dentro::after{content:'';position:absolute;left:9px;right:9px;bottom:0;
+  height:3px;border-radius:3px 3px 0 0;background:var(--plasma-1)}
+.aw-pz-painel{display:none}
+.aw-pz-painel-dentro{display:block}
+.aw-pz-painel>*:first-child{margin-top:18px}
+.aw-pz-titulo{font-size:14px;font-weight:600;color:var(--pz-suave);margin:24px 0 12px}
+.aw-pz-grelha{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.aw-pz-op{border:none;background:none;color:var(--pz-tinta);font:inherit;cursor:pointer;
+  display:flex;flex-direction:column;gap:7px;align-items:flex-start;padding:7px;
+  border-radius:16px;transition:background .15s}
+.aw-pz-op:hover{background:var(--pz-chip)}
+.aw-pz-op.aw-ativo{background:var(--pz-chip-a)}
+.aw-pz-mini{position:relative;width:100%;aspect-ratio:4/3;border-radius:11px;overflow:hidden;
+  border:1px solid var(--pz-borda);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.aw-pz-op.aw-ativo .aw-pz-mini{border-color:var(--pz-tinta)}
+.aw-pz-nome{font-size:12.5px;font-weight:500;line-height:1.15;color:var(--pz-tinta)}
+.aw-pz-linha{position:absolute;left:0;right:0;height:1px;background:rgba(255,255,255,.4)}
+.aw-pz-veu{position:absolute;left:0;top:0;bottom:0;width:27%;border-right:1px solid}
+.aw-pz-barra{position:absolute;left:36%;right:14%;top:42%;height:15%;border-radius:999px}
+.aw-pz-visto{position:absolute;top:5px;right:5px;width:19px;height:19px;border-radius:50%;
+  background:var(--plasma-1) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23fff'%3E%3Cpath d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E") center/11px no-repeat;
+  box-shadow:0 2px 6px rgba(0,0,0,.35);display:none}
+.aw-pz-op.aw-ativo .aw-pz-visto{display:block}
+.aw-pz-fila{display:flex;flex-wrap:wrap;gap:10px;padding:2px 0 4px}
+.aw-pz-cor{position:relative;width:34px;height:34px;border-radius:50%;padding:0;cursor:pointer;
+  display:grid;place-items:center;border:1px solid var(--pz-borda);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.16);transition:transform .13s,box-shadow .13s}
+.aw-pz-cor svg{width:16px;height:16px;fill:currentColor;opacity:0;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));transition:opacity .14s}
+.aw-pz-cor.aw-ativo svg{opacity:1}
+.aw-pz-cor:hover{transform:scale(1.09)}
+.aw-pz-cor.aw-ativo{box-shadow:0 0 0 2px var(--pz-chao),0 0 0 4px var(--plasma-1)}
+.aw-pz-nada{background:var(--pz-chip);border-style:dashed;color:var(--pz-suave)}
+.aw-pz-nada svg{opacity:1;fill:none;stroke:currentColor;stroke-width:2}
+.aw-pz-nada.aw-ativo svg{opacity:1}
+/* Os controlos onde se escreve — o endereço da imagem, a caixa do código.
+   Vivem uma só vez na folha: recriá-los a cada escolha atiraria fora a meio o
+   que a pessoa está a digitar. */
+.aw-pz-bloco{display:flex;flex-direction:column;gap:9px}
+.aw-pz-campo{display:flex;gap:8px;align-items:center}
+.aw-pz-txt{flex:1;min-width:0;height:38px;padding:0 14px;border-radius:999px;
+  border:1px solid transparent;background:var(--pz-chip);color:var(--pz-tinta);
+  font:inherit;font-size:13px}
+.aw-pz-txt::placeholder{color:var(--pz-suave);opacity:.8}
+.aw-pz-txt:focus-visible{outline:2px solid var(--plasma-1);outline-offset:1px}
+.aw-pz-acoes{display:flex;flex-wrap:wrap;gap:8px}
+.aw-pz-btn{display:inline-flex;align-items:center;height:34px;padding:0 14px;
+  border-radius:999px;border:1px solid var(--pz-borda);background:var(--pz-chip);
+  color:var(--pz-tinta);font:inherit;font-size:12.5px;font-weight:500;cursor:pointer;
+  transition:background .15s,color .15s}
+.aw-pz-btn:hover{background:var(--pz-chip-a)}
+.aw-pz-btn:focus-within{outline:2px solid var(--plasma-1);outline-offset:2px}
+.aw-pz-btn[hidden]{display:none}
+.aw-pz-primario{background:var(--plasma-1);border-color:transparent;color:#fff}
+.aw-pz-primario:hover{background:var(--plasma-1);filter:brightness(1.1)}
+.aw-pz-codigo{width:100%;box-sizing:border-box;min-height:150px;max-height:36vh;
+  resize:vertical;padding:11px 12px;border-radius:14px;border:1px solid transparent;
+  background:var(--pz-chip);color:var(--pz-tinta);tab-size:2;
+  font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.aw-pz-codigo::placeholder{color:var(--pz-suave);opacity:.8}
+.aw-pz-codigo:focus-visible{outline:2px solid var(--plasma-1);outline-offset:1px}
+.aw-pz-nota{font-size:12px;line-height:1.45;color:var(--pz-suave)}
+.aw-pz-nota[hidden]{display:none}
+.aw-pz-erro{color:var(--pz-erro)}
+/* O seletor de ficheiro é o botão por dentro: só o input existe, escondido. */
+.aw-pz-ficheiro{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap}
+/* A imagem da pessoa na mesma moeda das cenas: a tira de tiles do Chrome, onde o
+   primeiro quadradinho é o seletor de ficheiro, o do meio é a imagem posta e o
+   último a retira. Um `<label>` faz-se passar por botão e sê-lo-á de verdade. */
+label.aw-pz-op{font:inherit;text-align:left}
+.aw-pz-op:focus-within{outline:2px solid var(--plasma-1);outline-offset:2px}
+.aw-pz-mini-nada{display:grid;place-items:center;background:var(--pz-chip);
+  border-style:dashed;color:var(--pz-suave)}
+.aw-pz-mini-nada svg{width:22px;height:22px;fill:none;stroke:currentColor;
+  stroke-width:1.7;stroke-linecap:round}
+.aw-pz-mini-foto{background-size:cover;background-position:center}
+.aw-pz-op-foto{cursor:default}
+.aw-pz-op-foto:hover{background:none}
+.aw-pz-op-foto .aw-pz-visto{display:block}
+.aw-pz-op[hidden]{display:none}
+/* O botão secundário do Google: sem rebordo, tinta de destaque, e as ações de
+   um campo encostadas à direita, depois do que se escreve. */
+.aw-pz-texto{background:none;border-color:transparent;color:var(--plasma-1);
+  padding:0 10px;font-weight:600}
+.aw-pz-texto:hover{background:var(--pz-chip);filter:none}
+.aw-pz-acoes.fim{justify-content:flex-end}
+/* Com espaço, a página cede a largura da folha: escolher o fundo é ver o fundo,
+   não adivinhar o que está por trás do painel. */
+@media(min-width:1000px){
+  body{transition:padding-right .3s cubic-bezier(.2,0,0,1)}
+  html.aw-pz-aberto body{padding-right:var(--pz-larg)}
+}
+@media(max-width:900px){:root,html.aw-fundo-escuro{--pz-larg:340px}}
+@media(max-width:760px){
+  .aw-pz{left:0;right:0;width:auto;top:15vh;bottom:64px;border-left:none;
+    border-top:1px solid var(--pz-borda);border-radius:26px 26px 0 0;
+    box-shadow:0 -24px 60px -30px rgba(0,0,0,.6);transform:translateY(101%)}
+  .aw-pz.aw-pz-dentro{transform:none}
+  .aw-pz-cabeca{padding:14px 10px 4px 20px}
+  .aw-pz-abas{padding:0 10px 0 20px}
+  .aw-pz-corpo{padding:0 10px 24px 20px}
+}
+
+@media(pointer:coarse){
+  .home-mais,.home-mic,.home-go{width:var(--tap);height:var(--tap)}
+  .home-mais svg,.home-mic svg,.home-go svg{width:21px;height:21px}
+  .home-tab{min-height:var(--tap);padding:10px 18px}
+}
+@media(max-width:640px){
+  .home-faixa{flex-wrap:wrap}
+  .home-faixa-btn{margin-left:0;width:100%}
+}
+@media(max-width:560px){
+  /* Medido a 390: com o nome escrito, a pill «Modo IA» são 118 px e sobram 177
+     para a barra, onde a frase do lugar-comum precisa de 203 — ficaria
+     cortada. O interruptor sai da barra e fica só no cartão de baixo, que é o
+     mesmo `aria-pressed` e a mesma chave guardada. */
+  .home-ia{display:none}
+  .home-cta-cartao{flex:1 1 100%;max-width:none}
+  /* No telemóvel o cartaz tem de caber num ecrã: as respiras entre as peças
+     encolhem todas, e a faixa passa a ser compacta. */
+  .home-form{margin-top:12px}
+  .home-fila{margin-top:12px}
+  .home-faixa{gap:12px;padding:12px;min-height:0}
+  .home-faixa img{width:46px}
+  .home-rodape{margin-top:10px}
+}
+/* Deitada ao colo, a home deixa de se centrar à vertical: o telemóvel tem
+   mais largura do que altura e a caixa ia parar fora do ecrã. */
+@media(max-height:560px){
+  .home-cenario{margin-top:clamp(10px,4vh,30px)}
+  .home-form{margin-top:14px}
+  .home-fila{margin-top:14px}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-cenario,.home-form,.home-fila{animation:none}
+  .home-mic-on svg{animation:none}
+}
+</style>
+</head>
+<body>
+<canvas id="aw-mar" aria-hidden="true"></canvas>
+<div class="aw-shell">
+
+  <nav class="aw-sidebar">
+    <a class="aw-logo" href="index.html" title="Area Way">
+      <img class="logo-dark" src="logo-dark.png" alt="Area Way">
+      <img class="logo-light" src="logo-light.png" alt="Area Way">
+      <strong class="aw-mar">Area Way</strong>
+    </a>
+    <div class="aw-clock" data-aw-clock>13:59</div>
+    <div class="aw-nav">
+      <a class="aw-nav-item aw-nav-a" href="index.html">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3" stroke-linecap="round"/></svg>
+        <span>Pesquisar</span>
+      </a>
+      <a class="aw-nav-item" href="explorar.html">
+        <svg viewBox="0 0 24 24"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2z" stroke-linejoin="round"/></svg>
+        <span>Explorar</span>
+      </a>
+      <a class="aw-nav-item" href="guardados.html">
+        <svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4V3z" stroke-linejoin="round"/></svg>
+        <span>Guardados</span>
+      </a>
+    </div>
+    <div class="aw-sidebar-bottom">
+      <a class="aw-nav-item" href="definicoes.html">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33-1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" stroke-linejoin="round"/></svg>
+        <span>Definições</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="aw-main home-main">
+    <div class="home-topbar">
+      <div class="aw-theme-toggle" id="g-theme-toggle" title="Alternar tema">
+        <svg id="g-theme-icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+      </div>
+      <div class="aw-tabs-preview" data-aw-tabs></div>
+      <button type="button" class="home-entrar" id="home-entrar"
+              title="Entrar num endereço" aria-label="Entrar num endereço">Entrar</button>
+    </div>
+
+    <div class="home-box">
+      <div class="home-cenario" aria-hidden="true">
+        <div class="home-glifo">
+          <img class="logo-dark" src="logo-dark.png" alt="Area Way">
+          <img class="logo-light" src="logo-light.png" alt="Area Way">
+        </div>
+      </div>
+
+      <form id="home-form" class="home-form">
+        <div class="home-searchbar">
+          <button type="button" class="home-mais" id="home-mais"
+                  aria-label="Novo atalho" title="Novo atalho">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+          </button>
+          <input type="text" id="home-input" placeholder="Pesquisar com o Area Way" autofocus autocomplete="off">
+          <button type="button" class="home-mic" id="home-mic"
+                  aria-label="Pesquisa por voz" title="Pesquisa por voz">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 003-3V6a3 3 0 00-6 0v6a3 3 0 003 3z"/><path d="M19 11a7 7 0 01-14 0M12 18v3" stroke-linecap="round"/></svg>
+          </button>
+          <button type="button" class="home-ia" id="home-ia" aria-pressed="false"
+                  title="Modo IA: abrir já o resumo da web e a primeira pergunta respondida"
+                  aria-label="Modo IA">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M19 19l-4-4" stroke-linecap="round"/><path class="home-ia-faisca" d="M18.4 3l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/></svg>
+            <span>Modo IA</span>
+          </button>
+          <button type="submit" class="home-go" aria-label="Pesquisar" title="Pesquisar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+        <div class="aw-sg" id="home-sugg"></div>
+      </form>
+
+      <div class="home-cta">
+        <button type="button" class="home-cta-cartao" id="home-cta-ia" aria-pressed="false"
+                title="Ligar o Modo IA e escrever aqui a pergunta">
+          <span class="home-cta-medalha" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M19 19l-4-4" stroke-linecap="round"/><path class="home-ia-faisca" d="M18.4 3l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/></svg>
+          </span>
+          <span class="home-cta-texto">
+            <strong>Faça mais com o Modo IA</strong>
+            <span>Crie, resuma e planeie</span>
+          </span>
+        </button>
+        <button type="button" class="home-cta-cartao" id="home-cta-img"
+                title="Escolher o separador Imagens e escrever aqui o que procurar"
+                aria-label="Criar imagens: procurar imagens">
+          <span class="home-cta-medalha" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.5"/><path d="M21 15l-5-5-9 9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="home-cta-texto">
+            <strong>Criar imagens</strong>
+            <span>Reinvente, ilustre e edite</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="home-fila">
+        <div class="home-tabs" role="group" aria-label="Separador de pesquisa">
+          <button type="button" class="home-tab" data-tab="web" aria-pressed="true">Tudo</button>
+          <button type="button" class="home-tab" data-tab="images" aria-pressed="false">Imagens</button>
+          <button type="button" class="home-tab" data-tab="news" aria-pressed="false">Notícias</button>
+          <button type="button" class="home-tab" data-tab="videos" aria-pressed="false">Vídeos</button>
+        </div>
+      </div>
+
+      <div class="home-faixa">
+        <img class="logo-dark" src="logo-dark.png" alt="">
+        <img class="logo-light" src="logo-light.png" alt="">
+        <div class="home-faixa-texto">
+          <strong>Area Way Search 2</strong>
+          <span>Os teus atalhos, as tuas cores, a tua página inicial.</span>
+        </div>
+        <a class="home-faixa-btn" href="definicoes.html">Personalizar a página inicial</a>
+      </div>
+
+      <footer class="home-rodape">
+        <a href="explorar.html">Explorar</a><span>·</span>
+        <a href="guardados.html">Guardados</a><span>·</span>
+        <a href="definicoes.html">Definições</a><span>·</span>
+        <button type="button" class="home-rodape-btn" id="home-ajuda">atalhos de teclado</button>
+        <button type="button" class="home-pincel" id="home-pincel"
+          aria-haspopup="dialog" aria-expanded="false" title="Personalizar o fundo e as cores">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="currentColor" d="M17.6 2.4a1.6 1.6 0 0 1 2.3 2.2l-7.3 8.4-3.2-3.1 8.2-7.5z"/>
+            <path fill="currentColor" d="M7 12.5c1.9 0 3 1.2 3 2.9 0 1.9-1.4 3.1-3.4 3.1-1.2 0-2-.3-2.9-.7-.6.5-1.2 1.3-1.5 2.2-.2.5-.4.9-.7 1.2C2.9 19.9 4 17.8 4 15.4 4 13.7 5.1 12.5 7 12.5z"/>
+          </svg>
+          <span>Personalizar</span>
+        </button>
+      </footer>
+    </div>
+  </div>
+</div>
+
+<script>
+// Mesma deteção de idioma/região que o aw-search.html usa — dá prioridade
+// a sugestões e resultados da região do utilizador.
+function detectGeo() {
+  const lang = (navigator.language || 'pt-PT');
+  const parts = lang.split('-');
+  return { cc: (parts[1] || '').toUpperCase(), mkt: lang };
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  const input = document.getElementById('home-input');
+
+  // A barra diz o que a referência diz. Medido em 390 px: a caixa tem 219 e a
+  // frase são 203 — cabe inteira, por isso há uma só palavra para todas as
+  // larguras. Quando se lhe pede um endereço (o «Entrar») diz exatamente isso.
+  const NORMAL = 'Pesquisar com o Area Way';
+  let aEntrar = false;
+  function dizerPlaceholder() {
+    input.placeholder = aEntrar ? 'Escreve o endereço a entrar' : NORMAL;
+  }
+  dizerPlaceholder();
+  input.addEventListener('blur', function () {
+    if (!input.value.trim()) { aEntrar = false; dizerPlaceholder(); }
+  });
+
+  // ---- a barra de pesquisa a meio do ecrã ----
+  // A barra assenta sempre ao mesmo nível — a meio do ecrã — independentemente
+  // da cena que se vê. A linha de água do fundo (`--aw-linha`) continua a ser
+  // da cena (é ela que corta o céu do mar); o que mudava com a cena era só o
+  // apoio da barra, e cidade/floresta (linha 60/63%) deixavam-na caír abaixo do
+  // centro. Com o apoio fixo, o mar (47,6%) fica exatamente como estava e as
+  // outras cenas vêm ter com ele ao centro.
+  function linhaBarra() {
+    return innerHeight * 0.476;
+  }
+  function alinharCenario() {
+    const cen = document.querySelector('.home-cenario');
+    const barra = document.querySelector('.home-searchbar');
+    const coluna = document.querySelector('.home-main');
+    if (!cen || !barra || !coluna) return;
+    const z = window.AwConfig && AwConfig.vidro ? AwConfig.vidro().z : 1;
+    const topo = coluna.getBoundingClientRect().top;
+
+    // Em estreito a moldura enrola e a coluna deixa de ter altura de ecrã: sem
+    // isto a faixa azul ficaria a meio do mar em vez de assentar no fundo.
+    const shell = document.querySelector('.aw-shell');
+    const baixo = document.querySelector('.aw-bar-baixo');
+    let emBaixo = 0;
+    if (baixo && baixo.parentNode === shell) {
+      const r = baixo.getBoundingClientRect();
+      if (r.height > 0 && r.top >= topo) emBaixo = r.height;
+    }
+    coluna.style.minHeight = Math.max(0, Math.round((innerHeight - topo - emBaixo) / z)) + 'px';
+
+    // Só há cenário quando é o fundo da casa que se vê. Uma imagem escolhida
+    // nas Definições escreve `--bg-img` no `<html>` — com ela, a cena volta ao
+    // ritmo da página. É esse mesmo sinal que diz ao véu se ele ainda é preciso.
+    const foto = !!document.documentElement.style.getPropertyValue('--bg-img');
+    document.documentElement.classList.toggle('aw-ceu', !foto);
+    if (foto) { cen.style.marginTop = ''; return; }
+    // Tudo o que vem abaixo do cenário desce exatamente com a sua margem, por
+    // isso basta medir onde a barra está agora e corrigir a diferença.
+    const barraR = barra.getBoundingClientRect();
+    const atual = parseFloat(getComputedStyle(cen).marginTop) || 0;
+    const meio = atual + (linhaBarra() - (barraR.top + barraR.height / 2)) / z;
+    cen.style.marginTop = Math.max(10, Math.round(meio)) + 'px';
+  }
+  alinharCenario();
+  addEventListener('resize', alinharCenario);
+  // A moldura monta-se depois desta página estar lida e pode comer altura à
+  // coluna — no telemóvel os ícones passam para uma fila no cimo.
+  setTimeout(alinharCenario, 120);
+  setTimeout(alinharCenario, 600);
+  // Trocar de imagem de fundo nas Definições vê-se logo, sem recarregar: é o
+  // mesmo caminho que a moldura e o tema usam para avisar quem está emoldurado.
+  if (window.AwConfig && AwConfig.onChange) AwConfig.onChange(alinharCenario);
+
+  // ---- separador escolhido: é ele que a pesquisa e a sorte usam ----
+  const TAB_KEY = 'aw-tab-inicial';
+  const abas = [...document.querySelectorAll('.home-tab')];
+  let tabAtivo = 'web';
+  try { tabAtivo = localStorage.getItem(TAB_KEY) || 'web'; } catch (e) {}
+  function marcarAtiva() {
+    abas.forEach(function (b) {
+      b.setAttribute('aria-pressed', b.getAttribute('data-tab') === tabAtivo ? 'true' : 'false');
+    });
+  }
+  if (!abas.some(function (b) { return b.getAttribute('data-tab') === tabAtivo; })) tabAtivo = 'web';
+  marcarAtiva();
+  function escolherTab(id) {
+    if (!abas.some(function (b) { return b.getAttribute('data-tab') === id; })) return;
+    tabAtivo = id;
+    try { localStorage.setItem(TAB_KEY, tabAtivo); } catch (err) {}
+    marcarAtiva();
+  }
+  document.querySelector('.home-tabs').addEventListener('click', function (e) {
+    const b = e.target.closest('.home-tab');
+    if (!b) return;
+    escolherTab(b.getAttribute('data-tab'));
+    input.focus();
+  });
+
+  // ---- Modo IA ----
+  // É uma escolha guardada, não um enfeite: a página de resultados lê a mesma
+  // chave (e o `?ia=1` desta URL) e abre já com o resumo da web expandido e a
+  // primeira pergunta do «As pessoas também perguntam» respondida.
+  const IA_KEY = 'aw-modo-ia';
+  const iaBtn = document.getElementById('home-ia');
+  const iaCard = document.getElementById('home-cta-ia');
+  let modoIA = false;
+  try { modoIA = localStorage.getItem(IA_KEY) === '1'; } catch (e) {}
+  function mostrarIA() {
+    iaBtn.setAttribute('aria-pressed', modoIA ? 'true' : 'false');
+    iaCard.setAttribute('aria-pressed', modoIA ? 'true' : 'false');
+    const titulo = modoIA ? 'Desligar o Modo IA' : 'Ligar o Modo IA e escrever aqui a pergunta';
+    iaCard.title = titulo;
+    iaBtn.title = modoIA
+      ? 'Modo IA ligado: a pesquisa abre já com o resumo da web e a primeira pergunta respondida'
+      : 'Modo IA: abrir já o resumo da web e a primeira pergunta respondida';
+  }
+  function mudarIA(ligado) {
+    modoIA = !!ligado;
+    try { localStorage.setItem(IA_KEY, modoIA ? '1' : '0'); } catch (e) {}
+    mostrarIA();
+  }
+  mostrarIA();
+  function ligarIA() { mudarIA(!modoIA); input.focus(); }
+  iaBtn.addEventListener('click', ligarIA);
+  iaCard.addEventListener('click', ligarIA);
+
+  // O cartão das imagens faz o que a referência promete com o separador: escolhê-
+  // lo e deixar o cursor na barra para escrever o que procurar.
+  document.getElementById('home-cta-img').addEventListener('click', function () {
+    escolherTab('images');
+    input.focus();
+  });
+
+  function goSearch(q) {
+    q = (q || '').trim();
+    if (!q) return;
+    window.location.href = 'aw-search.html?q=' + encodeURIComponent(q) + '&tab=' + tabAtivo +
+      '&ia=' + (modoIA ? '1' : '0');
+  }
+
+  // Um URL escrito aqui substitui o separador atual, como qualquer ligação externa.
+  function openUrl(url) {
+    if (window.AwBrowser) window.AwBrowser.open(url);
+    else location.assign(url);
+  }
+
+  // «Entrar» tem uma função só: abrir o endereço escrito na barra, com a mesma
+  // regra do Enter — o que tem forma de endereço abre no separador atual, o resto pesquisa
+  // com o separador e o Modo IA escolhidos. Sem nada escrito, larga o cursor na
+  // barra e é ela que passa a dizer o que espera.
+  document.getElementById('home-entrar').addEventListener('click', function () {
+    const q = input.value.trim();
+    if (!q) {
+      aEntrar = true;
+      dizerPlaceholder();
+      input.focus();
+      return;
+    }
+    if (window.AwSuggest) window.AwSuggest.remember(q);
+    if (window.AwBrowser && AwBrowser.pareceURL(q)) openUrl(AwBrowser.normalizar(q));
+    else goSearch(q);
+  });
+
+  // Autocompletar + pesquisas recentes. Ligado antes do handler de submit
+  // em baixo — o aw-suggest.js cancela a submissão com
+  // stopImmediatePropagation quando uma sugestão é escolhida.
+  if (window.AwSuggest) {
+    window.AwSuggest.attach({
+      input: input,
+      dropdown: document.getElementById('home-sugg'),
+      geo: detectGeo(),
+      onSubmit: goSearch,
+    });
+  }
+
+  document.getElementById('home-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const q = input.value.trim();
+    if (!q) return;
+    if (window.AwSuggest) window.AwSuggest.remember(q);
+    // A barra promete «ou escrever um URL»: o que tem forma de endereço abre a
+    // página, o resto pesquisa.
+    if (window.AwBrowser && AwBrowser.pareceURL(q)) openUrl(AwBrowser.normalizar(q));
+    else goSearch(q);
+  });
+
+  // O «+» da barra é o mesmo «Novo atalho» que fecha a grelha: abre o cartão de
+  // edição colado a si próprio.
+  document.getElementById('home-mais').addEventListener('click', function() {
+    if (window.AwAtalhos && AwAtalhos.mostrarNovo) {
+      AwAtalhos.mostrarNovo(this.getBoundingClientRect());
+      input.focus();
+    }
+  });
+
+  // Voz: Web Speech API real, a mesma da página de resultados.
+  const micBtn = document.getElementById('home-mic');
+  const Fala = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let reconhecimento = null, aOuvir = false;
+  if (Fala) {
+    reconhecimento = new Fala();
+    reconhecimento.lang = 'pt-PT';
+    reconhecimento.interimResults = false;
+    reconhecimento.maxAlternatives = 1;
+    reconhecimento.addEventListener('start', function() {
+      aOuvir = true;
+      micBtn.classList.add('home-mic-on');
+      input.placeholder = 'A ouvir…';
+    });
+    // O `end` vem sempre depois de um `error`, mas não se conta com isso: sem
+    // microfone, sem autorização ou sem rede o botão tinha de voltar ao normal.
+    function pararDeOuvir() {
+      aOuvir = false;
+      micBtn.classList.remove('home-mic-on');
+      dizerPlaceholder();
+    }
+    reconhecimento.addEventListener('end', pararDeOuvir);
+    reconhecimento.addEventListener('error', pararDeOuvir);
+    reconhecimento.addEventListener('result', function(e) {
+      const texto = e.results[0][0].transcript;
+      if (!texto) return;
+      input.value = texto;
+      if (window.AwSuggest) AwSuggest.remember(texto.trim());
+      goSearch(texto.trim());
+    });
+    micBtn.addEventListener('click', function() {
+      if (aOuvir) { reconhecimento.stop(); return; }
+      try { reconhecimento.start(); } catch (err) { /* já a decorrer */ }
+    });
+  } else {
+    micBtn.addEventListener('click', function() {
+      alert('O teu browser não suporta pesquisa por voz.');
+    });
+  }
+
+  document.getElementById('home-ajuda').addEventListener('click', function() {
+    if (window.AwAtalhos) AwAtalhos.mostrarTeclas();
+  });
+
+  // Atalhos: "/" ou Ctrl/Cmd+K levam o foco à caixa de pesquisa. O `?` e o
+  // Alt+1..9 são do aw-atalhos.js.
+  document.addEventListener('keydown', function(e) {
+    const t = e.target;
+    const typing = t && ((t.tagName || '').toLowerCase() === 'input' || (t.tagName || '').toLowerCase() === 'textarea' || t.isContentEditable);
+    if (!typing && (e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k'))) {
+      e.preventDefault();
+      input.focus();
+      input.select();
+    }
+  });
+});
+</script>
+<script src="aw-cenas.js"></script>
+<script src="aw-mar-dados.js"></script>
+<script src="aw-mar-noite-dados.js"></script>
+<script src="aw-mar.js"></script>
+<script src="aw-cidade.js"></script>
+<script src="aw-floresta.js"></script>
+<script src="aw-tabs.js"></script>
+<script src="aw-suggest.js"></script>
+<script src="aw-atalhos.js"></script>
+<script src="aw-browser.js"></script>
+<script src="aw-context.js"></script>
+<script src="aw-widgets.js"></script>
+<script src="aw-inspect.js"></script>
+<script src="aw-layout.js"></script>
+<script src="aw-blocos.js"></script>
+<script src="aw-livre.js"></script>
+<script src="aw-editor.js"></script>
+</body>
+</html>

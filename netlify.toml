@@ -1,18 +1,21 @@
 [build]
-  command = "echo 'Static site — no build step'"
-  publish = "."
+  publish = "public"
+  functions = "netlify/functions"
+  command = "npm install"
 
-[build.environment]
-  NODE_VERSION = "20"
-
-[[redirects]]
-  from = "/welcome"
-  to = "/welcome.html"
-  status = 200
+[functions]
+  node_bundler = "esbuild"
 
 [[headers]]
   for = "/*"
   [headers.values]
-    X-Content-Type-Options = "nosniff"
     X-Frame-Options = "DENY"
-    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Content-Type-Options = "nosniff"
+
+# O proxy serve páginas externas para serem mostradas dentro do Area Way,
+# por isso não pode herdar o X-Frame-Options = DENY da regra acima. A
+# própria Function já manda SAMEORIGIN + CSP sandbox (ver lib/proxy-core.js).
+[[headers]]
+  for = "/.netlify/functions/proxy"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"

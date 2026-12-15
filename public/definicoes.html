@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Definições · Area Way</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<link rel="stylesheet" href="aw-layout.css">
+<script src="aw-config.js"></script>
+<style>
+/* Esta sala é a ferramenta, não a página desenhada. A «escala de toda a
+   interface» aplica-se às páginas e à pré-visualização; aqui dentro ficava a
+   sala toda ampliada, com o quadro a descer para fora do ecrã. */
+html{zoom:1}
+
+/* ===== Separaturas ===== */
+.df-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.df-tab{font-family:inherit;font-size:13.5px;font-weight:600;color:var(--text-secondary);
+  background:transparent;border:1px solid transparent;border-radius:var(--r-pill);
+  padding:8px 16px;min-height:38px;cursor:pointer;transition:color .15s,background .15s,border-color .15s}
+.df-tab:hover{color:var(--text);background:var(--bg-hover)}
+.df-tab[aria-selected=true]{color:var(--text);background:var(--bg-input);border-color:var(--border-btn)}
+
+/* ===== Blocos ===== */
+.df-bloco{background:var(--bg-card);border:1px solid var(--border-soft);border-radius:var(--r-lg);
+  padding:18px clamp(14px,2.4vw,22px);margin-bottom:14px}
+.df-bloco-t{font-family:var(--font-display);font-size:14px;font-weight:600;color:var(--text);margin-bottom:4px}
+.df-hint{font-size:12.5px;color:var(--text-tertiary);line-height:1.55;margin-top:12px}
+
+/* ===== Linhas de definição ===== */
+.df-fila{display:flex;align-items:center;gap:14px;padding:13px 0}
+.df-fila + .df-fila{border-top:1px solid var(--border-soft)}
+.df-bloco .df-fila:first-of-type{border-top:none}
+.df-fila-t{flex:1;min-width:0}
+.df-fila-l{font-size:14px;font-weight:500;color:var(--text)}
+.df-fila-s{font-size:12px;color:var(--text-tertiary);margin-top:3px;font-family:var(--mono);word-break:break-all}
+.df-rep{flex-shrink:0;width:30px;height:30px;border-radius:50%;border:1px solid var(--border-soft);
+  background:transparent;color:var(--text-tertiary);font-size:14px;cursor:pointer;line-height:1}
+.df-rep:hover{color:var(--text);border-color:var(--border-btn)}
+
+/* ===== Deslizadores ===== */
+.df-linha-med{display:flex;align-items:center;gap:12px;margin-top:9px}
+.df-range{flex:1;min-width:0;accent-color:var(--plasma-1);height:22px;cursor:pointer}
+.df-num{font-family:var(--mono);font-size:12.5px;color:var(--text);min-width:52px;text-align:right}
+
+/* ===== Interruptor e pop-up de widgets ===== */
+.df-check{flex-shrink:0;width:44px;height:24px;appearance:none;margin:0;cursor:pointer;
+  border-radius:var(--r-pill);background:var(--bg-input);border:1px solid var(--border-btn);
+  position:relative;transition:background .15s,border-color .15s}
+.df-check:before{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;
+  background:var(--text-secondary);transition:transform .15s,background .15s}
+.df-check:checked{background:var(--gradient);border-color:transparent}
+.df-check:checked:before{transform:translateX(20px);background:var(--void)}
+.df-check:disabled{cursor:not-allowed;opacity:.45}
+
+/* A caixa é o próprio cartão, desenhado pelo aw-widgets.js: o que se larga
+   aqui dentro é exatamente o que aparece ao lado do menu. */
+.df-wp-caixa{margin-top:14px;padding:14px;border:1px dashed var(--border-btn);border-radius:var(--r-lg);
+  background:var(--bg-input);min-height:60px;transition:border-color .15s,background .15s}
+.df-wp-caixa-fora{border-color:var(--plasma-1);background:var(--bg-hover)}
+.df-wp-bandeja{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.df-wp-bandeja-t{font-size:11.5px;color:var(--text-tertiary);font-family:var(--mono)}
+.df-wp-chip{font-size:12.5px;font-family:inherit;color:var(--text-secondary);cursor:grab;
+  padding:7px 13px;border-radius:var(--r-pill);border:1px solid var(--border-btn);background:transparent;
+  transition:color .15s,border-color .15s,background .15s}
+.df-wp-chip:hover{color:var(--text);border-color:var(--border-btn-a);background:var(--bg-hover)}
+.df-wp-lista{margin-top:6px}
+.df-wp-tams{display:flex;gap:6px;flex-shrink:0}
+.df-wp-tam{font-size:11.5px;font-family:inherit;padding:6px 10px;border-radius:var(--r-pill);cursor:pointer;
+  background:transparent;border:1px solid var(--border-soft);color:var(--text-tertiary);transition:color .15s,border-color .15s}
+.df-wp-tam:hover{color:var(--text)}
+.df-wp-tam-a{border-color:var(--plasma-1);color:var(--text)}
+
+/* ===== Campos e botões ===== */
+.df-btn{font-size:13px;font-family:inherit;font-weight:500;padding:8px 16px;min-height:38px;border-radius:var(--r-pill);
+  cursor:pointer;background:transparent;border:1px solid var(--border-btn);color:var(--text-secondary);
+  transition:color .15s,border-color .15s,background .15s}
+.df-btn:hover{background:var(--bg-hover);color:var(--text)}
+.df-btn-danger:hover{border-color:#ff6b6b;color:#ff6b6b;background:transparent}
+.df-select{font-family:inherit;font-size:13px;color:var(--text);background:var(--bg-input);
+  border:1px solid var(--border-btn);border-radius:var(--r);padding:9px 10px;min-height:38px;max-width:100%;cursor:pointer}
+/* A seta do `select` é desenhada pelo sistema operativo: em tema escuro fica um
+   botão cinzento que não pertence à sala, e nenhuma folha sua a troca. Vai por
+   cima um `chevron` do nosso catálogo, com `pointer-events:none` para que o
+   clique continue a abrir a lista do próprio `select`. */
+.df-select-caixa{position:relative;display:inline-flex;align-items:center;max-width:100%}
+.df-select-caixa .df-select{appearance:none;-webkit-appearance:none;padding-right:30px}
+.df-select-seta{position:absolute;right:9px;width:16px;height:16px;pointer-events:none;
+  color:var(--text-secondary)}
+
+
+/* ===== Barra de estado da personalização ===== */
+.df-barra-cfg{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  margin-bottom:16px;padding:12px 16px;background:var(--bg-elevated);border:1px solid var(--border-soft);
+  border-radius:var(--r-lg)}
+.df-barra-cfg .df-ativas{font-size:12.5px;color:var(--text-secondary)}
+
+/* ===== Coluna da pré-visualização ===== */
+.df-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,380px);gap:22px;align-items:start}
+.df-col-quadro{position:sticky;top:16px}
+.df-quadro-caixa{background:var(--bg-card);border:1px solid var(--border-soft);border-radius:var(--r-lg);
+  padding:14px;overflow:hidden}
+.df-quadro-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.df-quadro-t{font-family:var(--font-display);font-size:13px;font-weight:600;color:var(--text);margin-right:auto}
+/* O aparelho mostrado fica na barra de cima, ao lado da página, do recarregar e
+   do cheio: é uma escolha sobre o que se está a ver, não uma ferramenta de
+   edição. Em janela estreita o grupo passa inteiro para a linha de baixo. */
+/* O aparelho é um só botão que abre um menu: cinco icones lado a lado
+   ocupavam meia barra de cima por uma escolha que se faz uma vez. O botão mostra
+   o aparelho em uso (icone + nome) e a seta; o menu traz as quatro opções. */
+.df-modos{position:relative;flex-shrink:0}
+.df-modo-btn{display:flex;align-items:center;gap:7px;height:38px;padding:0 12px;
+  background:transparent;border:1px solid var(--border-btn);border-radius:var(--r-pill);
+  color:var(--text-secondary);cursor:pointer;font:inherit;font-size:13px}
+.df-modo-btn:hover{color:var(--text);background:var(--bg-hover)}
+.df-modo-btn:focus-visible{outline:2px solid var(--plasma-1);outline-offset:1px}
+.df-modo-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;
+  stroke-linecap:round;stroke-linejoin:round}
+.df-modo-btn .df-modo-seta{width:14px;height:14px;margin-left:1px;opacity:.7;transition:transform .15s}
+.df-modo-btn[aria-expanded="true"] .df-modo-seta{transform:rotate(180deg)}
+.df-modo-btn[aria-expanded="true"]{border-color:var(--plasma-1);color:var(--text)}
+.df-modo-menu{position:absolute;top:calc(100% + 6px);left:0;z-index:30;display:none;
+  flex-direction:column;gap:2px;min-width:210px;padding:6px;background:var(--bg-elevated);
+  border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:0 14px 34px rgba(0,0,0,.34)}
+.df-modo-menu[data-aberto="1"]{display:flex}
+.df-modo-op{display:flex;align-items:center;gap:9px;padding:8px 9px;background:transparent;border:0;
+  border-radius:var(--r);color:var(--text-secondary);font:inherit;font-size:13px;cursor:pointer;text-align:left}
+.df-modo-op svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;
+  stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.df-modo-op:hover{background:var(--bg-hover);color:var(--text)}
+.df-modo-op:focus-visible{outline:2px solid var(--plasma-1);outline-offset:-2px}
+.df-modo-op em{font-style:normal;color:var(--text-tertiary);font-size:11.5px;margin-left:4px}
+.df-modo-ok{margin-left:auto;width:15px;height:15px;color:var(--plasma-1);opacity:0;flex-shrink:0}
+.df-modo-op[aria-checked="true"]{color:var(--text)}
+.df-modo-op[aria-checked="true"] .df-modo-ok{opacity:1}
+.df-quadro{display:block;width:100%;height:var(--df-alt,min(560px,calc(var(--aw-vh,100vh) * .72)));
+  border:1px solid var(--border);border-radius:var(--r);background:var(--bg)}
+
+/* ===== A sala moldável ===== */
+/* O tamanho do quadro e a largura da coluna das listas guardam-se em `aw-sala`,
+   chave à parte do `aw-ui`: não são escolhas de personalização, é o lugar onde
+   cada pessoa trabalha, e «Repor tudo» não tem nada a ver com isso. */
+.df-col-quadro{position:relative}
+.df-cols{grid-template-columns:minmax(0,1fr) var(--df-col,minmax(300px,380px))}
+.df-split{position:absolute;left:-17px;top:0;bottom:0;width:12px;padding:0;border:0;background:transparent;
+  cursor:ew-resize;display:flex;align-items:center;justify-content:center;color:var(--text-tertiary)}
+.df-split span{display:block;width:3px;height:46px;border-radius:2px;background:var(--border-btn)}
+.df-split:hover span,.df-split[data-a="1"] span{background:var(--plasma-1)}
+.df-puxa{display:flex;align-items:center;justify-content:center;width:calc(100% + 28px);margin:4px -14px -8px;
+  height:14px;padding:0;border:0;background:transparent;cursor:ns-resize;color:var(--text-tertiary)}
+.df-puxa span{display:block;width:46px;height:3px;border-radius:2px;background:var(--border-btn)}
+.df-puxa:hover span,.df-puxa[data-a="1"] span{background:var(--plasma-1)}
+.df-split:focus-visible,.df-puxa:focus-visible,.df-ib:focus-visible{outline:2px solid var(--plasma-1);
+  outline-offset:2px;border-radius:6px}
+.df-quadro-acoes{display:flex;gap:6px;align-items:center}
+.df-ib{display:flex;align-items:center;justify-content:center;width:38px;height:38px;padding:0;flex-shrink:0;
+  background:transparent;border:1px solid var(--border-btn);border-radius:var(--r-pill);
+  color:var(--text-secondary);cursor:pointer}
+.df-ib:hover{color:var(--text);background:var(--bg-hover)}
+.df-ib svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;
+  stroke-linecap:round;stroke-linejoin:round}
+.df-ib[aria-pressed="true"]{border-color:var(--plasma-1);color:var(--text)}
+
+/* ===== Personalizar: a sala é da pré-visualização ===== */
+/* Ver embaixo, depois das regras de janela estreita. */
+
+/* ===== Linhas de dados, atalhos ===== */
+.df-linha{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;flex-wrap:wrap}
+.df-linha + .df-linha{border-top:1px solid var(--border-soft)}
+.df-kbd{font-family:var(--mono);font-size:11.5px;background:var(--bg-input);border:1px solid var(--border-soft);
+  border-radius:5px;padding:1px 7px;color:var(--text)}
+.df-about{font-size:13.5px;color:var(--text-secondary);line-height:1.7}
+.df-about p + p{margin-top:10px}
+
+@media(max-width:1100px){
+  .df-cols{grid-template-columns:minmax(0,1fr)}
+  /* Janela estreita: sem duas colunas, a pré-visualização passa para cima e
+     fica colada ao topo, porque é nela que se trabalha; o que resta do painel
+     — estado e widgets — corre por baixo e continua à mão. O fundo é sólido
+     senão as listas vêem-se através dele. */
+  .df-col-quadro{position:sticky;top:0;z-index:4;order:-1;padding:10px 0;
+    background:var(--bg);border-bottom:1px solid var(--border-soft)}
+  .df-quadro{height:var(--df-alt,min(340px,calc(var(--aw-vh,100vh) * .46)))}
+  /* Sem duas colunas não há separador a esticar: o gesto não existe aqui, por
+     isso o alvo desaparece em vez de ficar inerte no meio do caminho. */
+  .df-split{display:none}
+}
+@media(max-width:640px){
+  .df-bloco{padding:14px}
+  .df-fila{align-items:flex-start;gap:10px}
+  .df-rep{width:44px;height:44px}
+  .df-btn,.df-tab{min-height:44px}
+}
+/* Personalizar não tem lista ao lado: a separatura põe este atributo e a sala
+   passa a ser a pré-visualização — a largura toda e a altura que houver até ao
+   pé do ecrã, porque é aí que se trabalha. Vai aqui, depois das regras de janela
+   estreita, porque tem de ganhar delas: nesta separatura não há listas a correr
+   por baixo que justifiquem colar o quadro ao topo. */
+.df-cols[data-p=personalizar]{grid-template-columns:minmax(0,1fr)}
+.df-cols[data-p=personalizar] .df-col-quadro{position:static;order:0;padding:0;
+  background:transparent;border-bottom:0}
+.df-cols[data-p=personalizar] .df-quadro{height:var(--df-alt,clamp(320px,calc(var(--aw-vh,100vh) - 365px),860px))}
+.df-cols[data-p=personalizar] .df-split{display:none}
+
+/* ===== Imersivo ===== */
+/* A pré-visualização a cheio: caem as bordas de navegação — o aw-layout.js
+   desfez a `.aw-sidebar` em bordas, por isso é às bordas que se manda calar —,
+   cai o cabeçalho e cai a coluna das listas. Sai-se pelo mesmo botão de onde se
+   entra, ou por Esc enquanto o foco for da sala. */
+body.df-imersiva .aw-bar,
+body.df-imersiva .aw-hdr,
+body.df-imersiva .df-col-painel,
+body.df-imersiva .df-split,
+body.df-imersiva .df-hint{display:none}
+body.df-imersiva .aw-body{padding:0;max-width:none}
+body.df-imersiva .df-cols{grid-template-columns:minmax(0,1fr)}
+body.df-imersiva .df-quadro-caixa{border:0;border-radius:0;padding:10px;background:transparent}
+/* Três classes e um elemento: a regra da separatura «Personalizar» vale três
+   classes mais um atributo e, vindo mais acima, ficava por cima desta — o modo
+   cheio não ganhava um píxel de altura. */
+body.df-imersiva .df-cols .df-quadro{height:var(--df-alt-im,calc(var(--aw-vh,100vh) - 62px))}
+.aw-logo img{height:30px;width:auto;display:block}
+.aw-logo img.logo-light{display:none}
+[data-theme=light] .aw-logo img.logo-dark{display:none}
+[data-theme=light] .aw-logo img.logo-light{display:block}
+</style>
+</head>
+<body>
+<canvas id="aw-mar" aria-hidden="true"></canvas>
+<div class="aw-shell">
+
+  <nav class="aw-sidebar">
+    <a class="aw-logo" href="index.html" title="Area Way">
+      <img class="logo-dark" src="logo-dark.png" alt="Area Way">
+      <img class="logo-light" src="logo-light.png" alt="Area Way">
+    </a>
+    <div class="aw-clock" data-aw-clock>13:59</div>
+    <div class="aw-nav">
+      <a class="aw-nav-item" href="index.html">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3" stroke-linecap="round"/></svg>
+        <span>Pesquisar</span>
+      </a>
+      <a class="aw-nav-item" href="explorar.html">
+        <svg viewBox="0 0 24 24"><path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2z" stroke-linejoin="round"/></svg>
+        <span>Explorar</span>
+      </a>
+      <a class="aw-nav-item" href="guardados.html">
+        <svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4V3z" stroke-linejoin="round"/></svg>
+        <span>Guardados</span>
+      </a>
+    </div>
+    <div class="aw-sidebar-bottom">
+      <a class="aw-nav-item aw-nav-a" href="definicoes.html">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33 1.82 1.65 1.65 0 00-1.51 1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" stroke-linejoin="round"/></svg>
+        <span>Definições</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="aw-main">
+    <div class="aw-hdr">
+      <h1>Definições</h1>
+      <div style="display:flex;align-items:center;gap:14px">
+        <div class="aw-theme-toggle" id="g-theme-toggle" title="Alternar tema">
+          <svg id="g-theme-icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+        </div>
+        <div class="aw-tabs-preview" data-aw-tabs></div>
+      </div>
+    </div>
+
+    <div class="aw-body">
+
+      <!-- Personalizar (separatura) -->
+      <div class="df-barra-cfg" id="df-barra-cfg" hidden>
+        <div class="df-ativas" id="df-ativas">tudo de fábrica</div>
+        <button type="button" class="df-btn df-btn-danger" id="df-repor-tudo">Repor tudo</button>
+      </div>
+
+      <div id="df-app"></div>
+
+      <!-- Pesquisa -->
+      <div id="df-pesquisa">
+        <div class="df-bloco">
+          <div class="df-bloco-t">Chat de IA</div>
+          <div class="df-fila">
+            <div class="df-fila-t">
+              <div class="df-fila-l">Mostrar o módulo de IA nos resultados</div>
+              <div class="df-fila-s" style="font-family:var(--font)">Quando desligado, desaparecem o chat, o resumo de IA e as fontes. Os resultados de pesquisa continuam disponíveis.</div>
+            </div>
+            <input class="df-check" id="df-chat-ia" type="checkbox" aria-label="Mostrar o módulo de IA nos resultados">
+          </div>
+          <div class="df-hint" id="df-chat-ia-status" role="status">A preferência fica guardada neste browser.</div>
+        </div>
+      </div>
+
+      <!-- Dados -->
+      <div id="df-dados">
+        <div class="df-bloco">
+          <div class="df-linha">
+            <div class="df-fila-t">
+              <div class="df-fila-l">Pesquisas recentes</div>
+              <div class="df-fila-s" id="df-recent-sub" style="font-family:var(--font)">Sugestões mostradas quando a caixa de pesquisa está vazia.</div>
+            </div>
+            <button type="button" class="df-btn df-btn-danger" id="df-clear-recent">Limpar</button>
+          </div>
+          <div class="df-linha">
+            <div class="df-fila-t">
+              <div class="df-fila-l">Itens guardados</div>
+              <div class="df-fila-s" id="df-saved-sub" style="font-family:var(--font)">Podes também geri-los um a um na página Guardados.</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="df-btn" id="df-export">Exportar JSON</button>
+              <button type="button" class="df-btn df-btn-danger" id="df-clear-saved">Limpar</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Atalhos -->
+      <div id="df-atalhos">
+        <div class="df-bloco">
+          <div class="df-fila-t">
+            <div class="df-fila-l">Atalhos de teclado</div>
+            <div class="df-fila-s" style="font-family:var(--font);line-height:2">
+              <span class="df-kbd">/</span> ou <span class="df-kbd">Ctrl</span>+<span class="df-kbd">K</span> foca a caixa de pesquisa
+              &nbsp;·&nbsp; <span class="df-kbd">↓</span> <span class="df-kbd">↑</span> navegam nas sugestões
+              &nbsp;·&nbsp; <span class="df-kbd">Esc</span> fecha<br>
+              <span class="df-kbd">J</span> <span class="df-kbd">K</span> movem a seleção pelos resultados (em "Tudo")
+              &nbsp;·&nbsp; <span class="df-kbd">Enter</span> abre no separador atual
+              &nbsp;·&nbsp; <span class="df-kbd">S</span> guarda o resultado selecionado<br>
+              Na pré-visualização, com <span class="df-kbd">Tab</span> numa peça:
+              <span class="df-kbd">←</span> <span class="df-kbd">→</span> mudam-lhe o lugar na barra
+              &nbsp;·&nbsp; <span class="df-kbd">↑</span> <span class="df-kbd">↓</span> passam-na para a barra seguinte
+              &nbsp;·&nbsp; <span class="df-kbd">Enter</span> abre o cartão dela
+              &nbsp;·&nbsp; <span class="df-kbd">Esc</span> fecha
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sobre -->
+      <div id="df-sobre">
+        <div class="df-bloco">
+          <div class="df-fila-t">
+            <div class="df-fila-l">Sobre</div>
+            <div class="df-about" style="margin-top:8px">
+              <p><strong>Area Way Search</strong> — pesquisa que agrega resultados da web, com respostas instantâneas, notícias, imagens e vídeos. As páginas abertas pelos resultados substituem o separador atual, sem criar abas novas.</p>
+              <p>Tudo o que guardas (itens, pesquisas recentes, tema e personalização) fica no teu browser — não há contas nem servidores com dados pessoais.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pré-visualização: página real do Area Way -->
+      <div class="df-quadro-caixa" id="df-quadro-caixa">
+        <div class="df-quadro-top">
+          <span class="df-quadro-t">Pré-visualização</span>
+          <select id="df-pagina" class="df-select" aria-label="Página mostrada na pré-visualização">
+            <option value="aw-search.html?q=lisboa">Página de pesquisa</option>
+            <option value="index.html">Início</option>
+            <option value="explorar.html">Explorar</option>
+            <option value="guardados.html">Guardados</option>
+            <option value="definicoes.html">Definições</option>
+          </select>
+          <div class="df-modos" id="df-modos" role="group"
+               aria-label="Aparelho mostrado na pré-visualização"></div>
+          <div class="df-quadro-acoes" id="df-quadro-acoes"></div>
+        </div>
+        <iframe id="df-quadro" class="df-quadro" title="Pré-visualização de uma página do Area Way"></iframe>
+        <button type="button" class="df-puxa" id="df-puxa-altura" aria-label="Altura da pré-visualização"><span></span></button>
+        <div class="df-hint">É a página a sério: tudo se personaliza aqui dentro. O que escolheres obedece em todas as páginas.</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+function refreshCounts() {
+  let recents = [];
+  try { recents = JSON.parse(localStorage.getItem('aw-recent') || '[]'); } catch (e) {}
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem('aw-saved') || '[]'); } catch (e) {}
+
+  document.getElementById('df-recent-sub').textContent = recents.length
+    ? recents.length + (recents.length === 1 ? ' pesquisa guardada' : ' pesquisas guardadas') + ' neste browser.'
+    : 'Sugestões mostradas quando a caixa de pesquisa está vazia.';
+
+  document.getElementById('df-saved-sub').textContent = saved.length
+    ? saved.length + (saved.length === 1 ? ' item guardado' : ' itens guardados') + ' neste browser.'
+    : 'Podes também geri-los um a um na página Guardados.';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  const chatToggle = document.getElementById('df-chat-ia');
+  const chatStatus = document.getElementById('df-chat-ia-status');
+  if (chatToggle) {
+    chatToggle.checked = true;
+    try {
+      chatToggle.checked = localStorage.getItem('aw-chat-ia') !== '0';
+    } catch (error) {
+      chatStatus.textContent = 'Não foi possível ler a preferência guardada neste browser.';
+    }
+    chatToggle.addEventListener('change', function() {
+      try {
+        localStorage.setItem('aw-chat-ia', chatToggle.checked ? '1' : '0');
+        chatStatus.textContent = 'Preferência guardada neste browser.';
+      } catch (error) {
+        chatToggle.checked = !chatToggle.checked;
+        chatStatus.textContent = 'Não foi possível guardar a preferência neste browser.';
+      }
+    });
+  }
+
+  document.getElementById('df-clear-recent').addEventListener('click', function() {
+    if (!confirm('Limpar todas as pesquisas recentes?')) return;
+    localStorage.removeItem('aw-recent');
+    refreshCounts();
+  });
+
+  document.getElementById('df-clear-saved').addEventListener('click', function() {
+    if (!confirm('Remover todos os itens guardados? Isto não pode ser anulado.')) return;
+    localStorage.setItem('aw-saved', '[]');
+    refreshCounts();
+  });
+
+  document.getElementById('df-export').addEventListener('click', function() {
+    let saved = [];
+    try { saved = JSON.parse(localStorage.getItem('aw-saved') || '[]'); } catch (e) {}
+    if (!saved.length) { alert('Ainda não há itens guardados para exportar.'); return; }
+    const blob = new Blob([JSON.stringify(saved, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'area-way-guardados.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+
+  refreshCounts();
+});
+</script>
+<script src="aw-cenas.js"></script>
+<script src="aw-mar-dados.js"></script>
+<script src="aw-mar-noite-dados.js"></script>
+<script src="aw-mar.js"></script>
+<script src="aw-cidade.js"></script>
+<script src="aw-floresta.js"></script>
+<script src="aw-definicoes.js"></script>
+<script src="aw-tabs.js"></script>
+<script src="aw-context.js"></script>
+<script src="aw-widgets.js"></script>
+<script src="aw-inspect.js"></script>
+<script src="aw-layout.js"></script>
+<script src="aw-blocos.js"></script>
+<script src="aw-livre.js"></script>
+<script src="aw-editor.js"></script>
+</body>
+</html>

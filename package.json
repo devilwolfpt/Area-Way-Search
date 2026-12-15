@@ -1,10 +1,19 @@
 {
-  "name": "inovar-homepage",
+  "name": "area-way-search",
   "version": "1.0.0",
-  "description": "Inovar — homepage estática para Netlify. Comunica com o browser Tauri via window.inovar injetado.",
-  "type": "module",
+  "private": true,
+  "description": "Area Way Search 2 - motor de busca sem servidor próprio, alojado na Netlify (ou local via server.js)",
+  "main": "server.js",
   "scripts": {
-    "dev": "npx serve .",
-    "build": "echo 'Static site — no build step'"
+    "start": "node server.js",
+    "test:browser-ai": "node --test test/browser-ai-diagnostics.test.js",
+    "diagnose:browser-ai": "node scripts/diagnose-browser-ai.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "playwright-core": "^1.66.0"
   }
 }
