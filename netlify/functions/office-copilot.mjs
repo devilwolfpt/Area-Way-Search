@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { getStore } from '@netlify/blobs';
+import 'cheerio';
 import copilotChat from '../../lib/copilot-chat.js';
 import copilotSearch from '../../lib/copilot-search.js';
 
