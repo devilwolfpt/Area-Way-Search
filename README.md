@@ -16,6 +16,15 @@ possíveis:
   pesquisas por `GET` e as mensagens de seguimento do Copilot por `POST`,
   reutilizando a sessão anónima do Bing através de um cookie HttpOnly.
 
+O endpoint Netlify `https://area-way-search.netlify.app/api/office-copilot`
+permite ao Neuria Office usar o mesmo Copilot sem instalar um modelo nem
+iniciar a ponte local. Envia `POST` JSON com `{ "message": "..." }` para
+começar, ou `{ "message": "...", "conversationId": "..." }` para continuar.
+A resposta inclui `type`, `text` e, quando aplicável, `conversationId`.
+Os cookies de sessão do Bing ficam no servidor e as conversas expiram após
+30 minutos. É um adaptador sobre o fluxo público não oficial do Bing, não uma
+API oficial da Microsoft; o serviço pode limitar ou alterar o acesso.
+
 ## Estrutura
 
 ```
@@ -253,7 +262,8 @@ simples e não depende da CLI.
   medida que chegam. Enquanto o Copilot prepara a resposta, excertos de alta
   confiança aparecem imediatamente; o link abre a pesquisa no Bing. Esta rota
   interna não é uma API pública documentada; pode mudar ou devolver HTTP 429.
-  Se falhar, o motor mantém os excertos e assinala o fallback.
+  O endpoint de integração do Office também depende deste fluxo e herda esses
+  limites. Se falhar, o motor mantém os excertos e assinala o fallback.
 - **Operadores com chips**: escrever `site:pt.wikipedia.org história de
   portugal`, `filetype:pdf`, `intitle:…`, `inurl:…`, aspas (`"frase
   exata"`) ou `-termo` (excluir) mostra chips por baixo da caixa; clicar

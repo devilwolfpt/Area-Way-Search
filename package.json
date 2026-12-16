@@ -8,6 +8,7 @@
     "start": "node server.js",
     "test:browser-ai": "node --test test/browser-ai-diagnostics.test.js",
     "test:gemini-netlify": "node --test test/gemini-netlify-function.test.mjs",
+    "test:office-copilot": "node --test test/office-copilot-function.test.mjs",
     "diagnose:browser-ai": "node scripts/diagnose-browser-ai.js"
   },
   "engines": {
