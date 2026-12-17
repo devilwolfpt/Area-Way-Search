@@ -77,22 +77,77 @@
 [data-theme=light] .home-faixa img.logo-light{display:block}
 
 /* ===== A barra ===== */
-/* A superfície da barra segue o tema, como o resto da casa: branca no claro
-   (`--bg-elevated`), grafite no escuro, com tinta e controlos a acompanhar. */
+/* A barra mantém a superfície grafite nos dois temas, com tinta de alto
+   contraste; a composição de duas linhas só se aplica no Modo IA. */
 .home-form{width:100%;max-width:600px;margin-top:clamp(14px,3.6vh,34px);position:relative;z-index:20;
   animation:home-rise .55s .11s ease-out both}
 .home-searchbar{display:flex;align-items:center;gap:2px;
-  background:var(--bg-elevated);border:1px solid var(--border);border-radius:var(--r-pill);padding:7px 7px 7px 6px;
+  background:#202020;border:1px solid var(--border);border-radius:var(--r-pill);padding:7px 7px 7px 6px;
   box-shadow:0 1px 5px rgba(3,26,48,.16),0 14px 34px -16px rgba(3,26,48,.5);
   transition:box-shadow .2s,background .2s,border-color .2s}
 .home-searchbar:focus-within{box-shadow:0 1px 5px rgba(3,26,48,.16),0 18px 44px -14px rgba(3,26,48,.62)}
 .home-searchbar input{flex:1;min-width:0;border:none;background:transparent;outline:none;
-  font-size:16px;color:var(--text);font-family:inherit;letter-spacing:-.01em;padding:0 6px}
-.home-searchbar input::placeholder{color:var(--text-secondary)}
+  font-size:16px;color:#f2f2f4;font-family:inherit;letter-spacing:-.01em;padding:0 6px}
+.home-searchbar input::placeholder{color:#96969c;opacity:1}
+.home-ia-tools,.home-ia-actions{display:contents}
+.home-ia-folder,.home-ia-model{display:none}
+.home-ia-close-icon{display:none}
+.home-form-composer{max-width:668px}
+@media(min-width:1000px){.home-form-composer{position:relative;left:-6px}}
+.home-form-composer .home-searchbar{display:grid;grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:minmax(40px,1fr) 36px;
+  grid-template-areas:"input top-tools" "plus actions";
+  gap:4px 8px;height:124px;min-height:124px;padding:10px 12px;border-radius:24px;
+  background:#202020;border-color:rgba(255,255,255,.12);
+  box-shadow:0 14px 36px -18px rgba(0,0,0,.7)}
+.home-form-composer .home-searchbar:focus-within{box-shadow:0 16px 40px -16px rgba(0,0,0,.75)}
+.home-form-composer .home-searchbar input{grid-area:input;align-self:start;height:40px;padding:0 8px;
+  font-size:15px;color:#f2f2f4}
+.home-form-composer .home-searchbar input::placeholder{color:#96969c;opacity:1}
+.home-form-composer .home-ia-tools{grid-area:top-tools;display:flex;align-items:center;
+  justify-self:end;gap:0;overflow:hidden;border:1px solid rgba(255,255,255,.15);
+  border-radius:999px;background:#2b2b2e}
+.home-form-composer .home-mic{width:34px;height:34px;border:0;border-right:1px solid rgba(255,255,255,.12);
+  border-radius:999px 0 0 999px;color:#e2e2e5}
+.home-form-composer .home-ia{display:inline-flex;height:34px;padding:0 10px 0 8px;border:0;border-radius:0 999px 999px 0;
+  background:transparent;color:#f1f1f3;gap:6px}
+.home-form-composer .home-ia:hover{background:rgba(255,255,255,.07)}
+.home-form-composer .home-ia[aria-pressed=true]{background:transparent;color:#f1f1f3}
+.home-form-composer .home-ia .home-ia-standard-icon{display:block}
+.home-form-composer .home-ia .home-ia-close-icon{display:none}
+.home-form-ia .home-ia .home-ia-standard-icon{display:none}
+.home-form-ia .home-ia .home-ia-close-icon{display:block;width:13px;height:13px}
+.home-form-composer .home-mais{grid-area:plus;width:34px;height:34px;
+  background:rgba(255,255,255,.07);color:#e2e2e5}
+.home-form-composer .home-mais:hover,.home-form-composer .home-mic:hover{background:rgba(255,255,255,.13);
+  color:#fff}
+.home-form-composer .home-ia-actions{grid-area:actions;display:flex;align-items:center;
+  justify-self:end;gap:6px}
+.home-form-composer .home-ia-folder,.home-form-composer .home-ia-model{display:inline-flex;
+  align-items:center;justify-content:center;height:34px;border:1px solid transparent;
+  background:transparent;color:#a6a6ac;font:inherit}
+.home-form-composer .home-ia-folder{width:32px;padding:0}
+.home-form-composer .home-ia-folder{cursor:not-allowed;opacity:.78}
+.home-form-composer .home-ia-folder svg{width:17px;height:17px;fill:none;stroke:currentColor;
+  stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.home-form-composer .home-ia-model{gap:6px;padding:0 8px;border-color:rgba(255,255,255,.1);
+  border-radius:9px;font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer}
+.home-form-composer .home-ia-model:focus-within{border-color:rgba(255,255,255,.34);background:rgba(255,255,255,.05)}
+.home-form-composer .home-ia-model select{max-width:126px;padding:0;border:0;outline:0;appearance:none;
+  background:transparent;color:inherit;font:inherit;cursor:pointer}
+.home-form-composer .home-ia-model select option{background:#202020;color:#f2f2f4}
+.home-form-composer .home-ia-model svg{width:14px;height:14px;fill:none;stroke:currentColor;
+  stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.home-form-composer .home-go{width:36px;height:36px;background:#79a8df;color:#111}
+.home-form-composer .home-go:hover{background:#79a8df;filter:brightness(1.08)}
+.home-go-ai-icon{display:none}
+.home-form-composer .home-go-search-icon{display:none}
+.home-form-composer .home-go-ai-icon{display:block}
+.home-form-ia~.home-fila{display:none}
 .home-mais,.home-mic,.home-go{width:40px;height:40px;flex-shrink:0;display:flex;align-items:center;
-  justify-content:center;border:none;border-radius:50%;background:none;color:var(--text-secondary);cursor:pointer;
+  justify-content:center;border:none;border-radius:50%;background:none;color:#e2e2e5;cursor:pointer;
   transition:background .15s,color .15s,transform .15s}
-.home-mais:hover,.home-mic:hover{background:var(--bg-hover);color:var(--text)}
+.home-mais:hover,.home-mic:hover{background:rgba(255,255,255,.13);color:#fff}
 .home-mais:active,.home-mic:active,.home-go:active{transform:scale(.94)}
 .home-mais svg,.home-mic svg,.home-go svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9}
 .home-mic-on{color:#3aa4ff!important}
@@ -341,17 +396,22 @@ label.aw-pz-op{font:inherit;text-align:left}
   .home-mais,.home-mic,.home-go{width:var(--tap);height:var(--tap)}
   .home-mais svg,.home-mic svg,.home-go svg{width:21px;height:21px}
   .home-tab{min-height:var(--tap);padding:10px 18px}
+  .home-form-composer .home-mic,.home-form-composer .home-go{width:var(--tap);height:var(--tap)}
+  .home-form-composer .home-mais{width:var(--tap);height:var(--tap)}
 }
 @media(max-width:640px){
   .home-faixa{flex-wrap:wrap}
   .home-faixa-btn{margin-left:0;width:100%}
 }
 @media(max-width:560px){
-  /* Medido a 390: com o nome escrito, a pill «Modo IA» são 118 px e sobram 177
-     para a barra, onde a frase do lugar-comum precisa de 203 — ficaria
-     cortada. O interruptor sai da barra e fica só no cartão de baixo, que é o
-     mesmo `aria-pressed` e a mesma chave guardada. */
+  /* At narrow widths the mode switch stays on the card below the search bar. */
   .home-ia{display:none}
+  .home-form-composer .home-ia{display:inline-flex}
+  .home-form-composer .home-searchbar{padding:9px 10px;gap:4px 6px}
+  .home-form-composer .home-ia-tools{gap:0}
+  .home-form-composer .home-ia-actions{gap:4px}
+  .home-form-composer .home-ia-model{gap:4px;padding:0 7px}
+  .home-form-composer .home-ia-model select{max-width:112px}
   .home-cta-cartao{flex:1 1 100%;max-width:none}
   /* No telemóvel o cartaz tem de caber num ecrã: as respiras entre as peças
      encolhem todas, e a faixa passa a ser compacta. */
@@ -432,19 +492,39 @@ label.aw-pz-op{font:inherit;text-align:left}
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
           </button>
           <input type="text" id="home-input" placeholder="Pesquisar com o Area Way" autofocus autocomplete="off">
-          <button type="button" class="home-mic" id="home-mic"
-                  aria-label="Pesquisa por voz" title="Pesquisa por voz">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 003-3V6a3 3 0 00-6 0v6a3 3 0 003 3z"/><path d="M19 11a7 7 0 01-14 0M12 18v3" stroke-linecap="round"/></svg>
-          </button>
-          <button type="button" class="home-ia" id="home-ia" aria-pressed="false"
-                  title="Modo IA: abrir já o resumo da web e a primeira pergunta respondida"
-                  aria-label="Modo IA">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M19 19l-4-4" stroke-linecap="round"/><path class="home-ia-faisca" d="M18.4 3l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/></svg>
-            <span>Modo IA</span>
-          </button>
-          <button type="submit" class="home-go" aria-label="Pesquisar" title="Pesquisar">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3" stroke-linecap="round"/></svg>
-          </button>
+          <div class="home-ia-tools">
+            <button type="button" class="home-mic" id="home-mic"
+                    aria-label="Pesquisa por voz" title="Pesquisa por voz">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 003-3V6a3 3 0 00-6 0v6a3 3 0 003 3z"/><path d="M19 11a7 7 0 01-14 0M12 18v3" stroke-linecap="round"/></svg>
+            </button>
+            <button type="button" class="home-ia" id="home-ia" aria-pressed="false"
+                    title="Modo IA: enviar a pergunta para a Neuria-Chat"
+                    aria-label="Ligar Modo IA">
+              <svg class="home-ia-standard-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M19 19l-4-4" stroke-linecap="round"/><path class="home-ia-faisca" d="M18.4 3l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/></svg>
+              <span>Modo IA</span>
+              <svg class="home-ia-close-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <div class="home-ia-actions">
+            <button type="button" class="home-ia-folder" disabled
+                    aria-label="Anexar ficheiro, indisponível" title="Anexar ficheiros não disponível">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M3 10h18"/></svg>
+            </button>
+            <label class="home-ia-model">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg>
+              <select id="home-ia-model" aria-label="Escolher modelo de IA">
+                <option value="copilot">Bing Copilot</option>
+                <option value="google">Gemini · Modo IA</option>
+                <option value="gemini">Gemini</option>
+                <option value="chatgpt">ChatGPT</option>
+              </select>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+            </label>
+            <button type="submit" class="home-go" aria-label="Pesquisar" title="Pesquisar">
+              <svg class="home-go-search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3" stroke-linecap="round"/></svg>
+              <svg class="home-go-ai-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-7 7 7-7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          </div>
         </div>
         <div class="aw-sg" id="home-sugg"></div>
       </form>
@@ -527,8 +607,25 @@ document.addEventListener('DOMContentLoaded', function() {
   // larguras. Quando se lhe pede um endereço (o «Entrar») diz exatamente isso.
   const NORMAL = 'Pesquisar com o Area Way';
   let aEntrar = false;
+  let modoIA = false;
+  let homeSuggest = null;
+  const aiModel = document.getElementById('home-ia-model');
+  const AI_PROVIDER_KEY = 'aw-ai-provider';
+  const AI_PROVIDERS = ['copilot', 'google', 'gemini', 'chatgpt'];
+  let aiProvider = 'copilot';
+  try {
+    const savedProvider = localStorage.getItem(AI_PROVIDER_KEY);
+    if (AI_PROVIDERS.includes(savedProvider)) aiProvider = savedProvider;
+  } catch (e) {}
+  aiModel.value = aiProvider;
+  aiModel.addEventListener('change', function () {
+    if (!AI_PROVIDERS.includes(aiModel.value)) return;
+    aiProvider = aiModel.value;
+    try { localStorage.setItem(AI_PROVIDER_KEY, aiProvider); } catch (e) {}
+  });
   function dizerPlaceholder() {
-    input.placeholder = aEntrar ? 'Escreve o endereço a entrar' : NORMAL;
+    input.placeholder = aEntrar ? 'Escreve o endereço a entrar' :
+      (modoIA ? 'Escreve uma pergunta para a IA...' : NORMAL);
   }
   dizerPlaceholder();
   input.addEventListener('blur', function () {
@@ -536,14 +633,10 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 
   // ---- a barra de pesquisa a meio do ecrã ----
-  // A barra assenta sempre ao mesmo nível — a meio do ecrã — independentemente
-  // da cena que se vê. A linha de água do fundo (`--aw-linha`) continua a ser
-  // da cena (é ela que corta o céu do mar); o que mudava com a cena era só o
-  // apoio da barra, e cidade/floresta (linha 60/63%) deixavam-na caír abaixo do
-  // centro. Com o apoio fixo, o mar (47,6%) fica exatamente como estava e as
-  // outras cenas vêm ter com ele ao centro.
+  // Keep the normal search at its original anchor while the taller AI composer
+  // sits slightly lower. The background's waterline remains scene-specific.
   function linhaBarra() {
-    return innerHeight * 0.476;
+    return innerHeight * (modoIA ? 0.49 : 0.476);
   }
   function alinharCenario() {
     const cen = document.querySelector('.home-cenario');
@@ -613,22 +706,30 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 
   // ---- Modo IA ----
-  // É uma escolha guardada, não um enfeite: a página de resultados lê a mesma
-  // chave (e o `?ia=1` desta URL) e abre já com o resumo da web expandido e a
-  // primeira pergunta do «As pessoas também perguntam» respondida.
+  // A pergunta segue para a Neuria-Chat com o provider guardado no seletor.
   const IA_KEY = 'aw-modo-ia';
   const iaBtn = document.getElementById('home-ia');
   const iaCard = document.getElementById('home-cta-ia');
-  let modoIA = false;
   try { modoIA = localStorage.getItem(IA_KEY) === '1'; } catch (e) {}
   function mostrarIA() {
+    const form = document.getElementById('home-form');
+    form.classList.toggle('home-form-composer', modoIA);
+    form.classList.toggle('home-form-ia', modoIA);
     iaBtn.setAttribute('aria-pressed', modoIA ? 'true' : 'false');
+    iaBtn.setAttribute('aria-label', modoIA ? 'Desligar Modo IA' : 'Ligar Modo IA');
+    const submit = document.querySelector('#home-form .home-go');
+    submit.setAttribute('aria-label', modoIA ? 'Enviar pergunta' : 'Pesquisar');
+    submit.title = modoIA ? 'Enviar pergunta' : 'Pesquisar';
     iaCard.setAttribute('aria-pressed', modoIA ? 'true' : 'false');
+    input.setAttribute('aria-autocomplete', modoIA ? 'none' : 'list');
+    if (homeSuggest) homeSuggest.close();
+    dizerPlaceholder();
+    alinharCenario();
     const titulo = modoIA ? 'Desligar o Modo IA' : 'Ligar o Modo IA e escrever aqui a pergunta';
     iaCard.title = titulo;
     iaBtn.title = modoIA
-      ? 'Modo IA ligado: a pesquisa abre já com o resumo da web e a primeira pergunta respondida'
-      : 'Modo IA: abrir já o resumo da web e a primeira pergunta respondida';
+      ? 'Modo IA ligado: abre a Neuria-Chat com a pergunta e o modelo selecionado'
+      : 'Modo IA: enviar a pergunta para a Neuria-Chat';
   }
   function mudarIA(ligado) {
     modoIA = !!ligado;
@@ -650,8 +751,19 @@ document.addEventListener('DOMContentLoaded', function() {
   function goSearch(q) {
     q = (q || '').trim();
     if (!q) return;
-    window.location.href = 'aw-search.html?q=' + encodeURIComponent(q) + '&tab=' + tabAtivo +
+    window.location.href = 'aw-search.html?q=' + encodeURIComponent(q) + '&tab=' + (modoIA ? 'web' : tabAtivo) +
       '&ia=' + (modoIA ? '1' : '0');
+  }
+
+  function goAiChat(q) {
+    q = (q || '').trim();
+    if (!q) return;
+    window.AwNeuriaHandoff.send({
+      provider: aiProvider,
+      query: q,
+      messages: [{ role: 'user', text: q }],
+      sources: [],
+    });
   }
 
   // Um URL escrito aqui substitui o separador atual, como qualquer ligação externa.
@@ -660,10 +772,8 @@ document.addEventListener('DOMContentLoaded', function() {
     else location.assign(url);
   }
 
-  // «Entrar» tem uma função só: abrir o endereço escrito na barra, com a mesma
-  // regra do Enter — o que tem forma de endereço abre no separador atual, o resto pesquisa
-  // com o separador e o Modo IA escolhidos. Sem nada escrito, larga o cursor na
-  // barra e é ela que passa a dizer o que espera.
+  // «Entrar» abre endereços no separador atual e encaminha os restantes textos
+  // pela pesquisa ou pela Neuria-Chat, conforme o modo escolhido.
   document.getElementById('home-entrar').addEventListener('click', function () {
     const q = input.value.trim();
     if (!q) {
@@ -674,19 +784,22 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     if (window.AwSuggest) window.AwSuggest.remember(q);
     if (window.AwBrowser && AwBrowser.pareceURL(q)) openUrl(AwBrowser.normalizar(q));
+    else if (modoIA) goAiChat(q);
     else goSearch(q);
   });
 
-  // Autocompletar + pesquisas recentes. Ligado antes do handler de submit
-  // em baixo — o aw-suggest.js cancela a submissão com
+  // Autocompletar + pesquisas recentes, suspensos no Modo IA. Ligado antes
+  // do handler de submit em baixo — o aw-suggest.js cancela a submissão com
   // stopImmediatePropagation quando uma sugestão é escolhida.
   if (window.AwSuggest) {
-    window.AwSuggest.attach({
+    homeSuggest = window.AwSuggest.attach({
       input: input,
       dropdown: document.getElementById('home-sugg'),
       geo: detectGeo(),
+      enabled: function () { return !modoIA; },
       onSubmit: goSearch,
     });
+    input.setAttribute('aria-autocomplete', modoIA ? 'none' : 'list');
   }
 
   document.getElementById('home-form').addEventListener('submit', function(e) {
@@ -694,9 +807,9 @@ document.addEventListener('DOMContentLoaded', function() {
     const q = input.value.trim();
     if (!q) return;
     if (window.AwSuggest) window.AwSuggest.remember(q);
-    // A barra promete «ou escrever um URL»: o que tem forma de endereço abre a
-    // página, o resto pesquisa.
-    if (window.AwBrowser && AwBrowser.pareceURL(q)) openUrl(AwBrowser.normalizar(q));
+    // Fora do Modo IA, um URL abre diretamente; no Modo IA, o texto é a pergunta.
+    if (!modoIA && window.AwBrowser && AwBrowser.pareceURL(q)) openUrl(AwBrowser.normalizar(q));
+    else if (modoIA) goAiChat(q);
     else goSearch(q);
   });
 
@@ -783,5 +896,6 @@ document.addEventListener('DOMContentLoaded', function() {
 <script src="aw-blocos.js"></script>
 <script src="aw-livre.js"></script>
 <script src="aw-editor.js"></script>
+<script src="aw-neuria-handoff.js"></script>
 </body>
 </html>

@@ -11,6 +11,7 @@
  *               wrapper da caixa de pesquisa; ao abrir passa para o <body>
  *               e o wrapper só serve para lhe dar o lugar e a largura,
  *     geo:      { cc, mkt },          // opcional — regionaliza sugestões
+ *     enabled:  function () {...},    // opcional — suspende sugestões quando false
  *     onSubmit: function (q) {...}    // escolher sugestão com clique/Enter
  *   });
  *
@@ -133,6 +134,9 @@
     var timer = null;
     var seq = 0;
     var ctrl = null;
+    function enabled() {
+      return typeof opts.enabled !== 'function' || opts.enabled();
+    }
 
     input.setAttribute('autocomplete', 'off');
     input.setAttribute('aria-autocomplete', 'list');
@@ -187,12 +191,20 @@
     window.addEventListener('resize', seguir);
 
     function open() {
+      if (!enabled()) { close(); return; }
       posicionar();
       dd.classList.add('aw-sg-show');
       input.setAttribute('aria-expanded', 'true');
     }
 
     function close() {
+      clearTimeout(timer);
+      timer = null;
+      if (ctrl) {
+        ctrl.abort();
+        ctrl = null;
+      }
+      seq++;
       dd.classList.remove('aw-sg-show');
       input.setAttribute('aria-expanded', 'false');
       active = -1;
@@ -203,6 +215,7 @@
     }
 
     function render() {
+      if (!enabled()) { close(); return; }
       if (!items.length) { close(); return; }
       var html = '';
       if (mode === 'recent') {
@@ -222,6 +235,7 @@
     }
 
     function showRecent() {
+      if (!enabled()) { close(); return; }
       mode = 'recent';
       items = getRecent().map(function (t) { return { text: t, type: 'recent' }; });
       active = -1;
@@ -229,6 +243,7 @@
     }
 
     function fetchSuggest(q) {
+      if (!enabled()) { close(); return; }
       var mySeq = ++seq;
       if (ctrl) ctrl.abort();
       ctrl = new AbortController();
@@ -238,6 +253,7 @@
         .then(function (r) { return r.json(); })
         .then(function (data) {
           if (mySeq !== seq) return; // resposta de um texto que já não é o atual
+          if (!enabled()) { close(); return; }
           var lq = q.toLowerCase();
           var list = (data && data.suggestions) || [];
           items = list
@@ -252,6 +268,7 @@
     }
 
     function choose(text) {
+      if (!enabled()) { close(); return; }
       text = String(text || '').trim();
       if (!text) return;
       remember(text);
@@ -271,6 +288,7 @@
     }
 
     input.addEventListener('input', function () {
+      if (!enabled()) { close(); return; }
       var v = input.value.trim();
       if (!v) { showRecent(); return; }
       clearTimeout(timer);
@@ -278,6 +296,7 @@
     });
 
     input.addEventListener('focus', function () {
+      if (!enabled()) { close(); return; }
       if (!input.value.trim()) showRecent();
     });
 
@@ -286,6 +305,7 @@
     });
 
     input.addEventListener('keydown', function (e) {
+      if (!enabled()) { close(); return; }
       if (e.key === 'ArrowDown') {
         if (!isOpen() && input.value.trim()) { fetchSuggest(input.value.trim()); return; }
         e.preventDefault();
