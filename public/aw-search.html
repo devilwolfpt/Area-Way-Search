@@ -814,6 +814,7 @@ html.aw-ceu .g-tabs,html.aw-ceu .g-info,html.aw-ceu .g-ent-title,html.aw-ceu .g-
 <script src="aw-blocos.js"></script>
 <script src="aw-livre.js"></script>
 <script src="aw-editor.js"></script>
+<script src="aw-neuria-handoff.js"></script>
 <script type="module">
 
 const params = new URLSearchParams(window.location.search);
@@ -2383,47 +2384,56 @@ async function streamGoogleAi(payload, onUpdate) {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      'Accept': 'application/x-ndjson',
+      'Accept': 'application/json',
     },
     body: JSON.stringify(payload),
   });
   if (!response.ok) {
     const detail = await response.text().catch(() => '');
     if (response.status === 404 || response.status === 405) {
+      if (payload.provider === 'gemini') {
+        throw new Error('O scraping do Gemini ainda não está disponível nesta publicação. Atualiza o deploy da Netlify e tenta novamente.');
+      }
       throw new Error('Gemini e ChatGPT sem extensão estão disponíveis apenas no servidor local iniciado com npm start.' + (detail ? ' ' + detail : ''));
     }
     throw new Error(detail || 'O servidor local não conseguiu iniciar a consulta (' + response.status + ').');
   }
-  if (!response.body || !response.body.getReader) {
-    throw new Error('O servidor local não devolveu um fluxo de resposta legível.');
+  const started = await response.json();
+  if (!started || typeof started.jobId !== 'string') {
+    throw new Error('A Netlify não devolveu um identificador para a tarefa do Gemini.');
   }
-  const reader = response.body.getReader();
-  const decoder = new TextDecoder();
-  let buffer = '';
-  let result = null;
-  const consume = line => {
-    if (!line.trim()) return;
-    const event = JSON.parse(line);
-    if (event.type === 'update' && onUpdate) onUpdate(event.data);
-    else if (event.type === 'done') result = event.data;
-    else if (event.type === 'error') throw new Error(event.error || 'O serviço de IA não conseguiu responder.');
-  };
-  try {
-    while (true) {
-      const chunk = await reader.read();
-      if (chunk.done) break;
-      buffer += decoder.decode(chunk.value, { stream: true });
-      const lines = buffer.split('\n');
-      buffer = lines.pop();
-      lines.forEach(consume);
+
+  const deadline = Date.now() + 5 * 60 * 1000;
+  while (Date.now() < deadline) {
+    const resultResponse = await fetch('/api/browser-ai-result?id=' + encodeURIComponent(started.jobId), {
+      headers: { 'Accept': 'application/json' },
+      cache: 'no-store',
+    });
+    if (!resultResponse.ok) {
+      const detail = await resultResponse.text().catch(() => '');
+      throw new Error(detail || 'Não foi possível consultar a tarefa do Gemini (' + resultResponse.status + ').');
     }
-    buffer += decoder.decode();
-    consume(buffer);
-  } finally {
-    reader.releaseLock();
+
+    const job = await resultResponse.json();
+    if (job.status === 'complete') return job.data;
+    if (job.status === 'error') throw new Error(job.error || 'O Gemini não conseguiu responder.');
+    if (job.status === 'expired') throw new Error('A tarefa do Gemini expirou. Faz uma nova pesquisa.');
+
+    if (onUpdate) {
+      const update = {
+        provider: 'gemini-web',
+        status: 'streaming',
+        text: '',
+        sources: [],
+        stage: job.status,
+      };
+      if (payload.conversationId) update.conversationId = payload.conversationId;
+      onUpdate(update);
+    }
+    await new Promise(resolve => setTimeout(resolve, 2000));
   }
-  if (!result) throw new Error('O serviço de IA terminou sem uma resposta final.');
-  return result;
+
+  throw new Error('O Gemini demorou demasiado a responder. Tenta novamente.');
 }
 
 function renderCurrentGoogleAi(query, followLatest) {
@@ -2660,6 +2670,7 @@ function navUrl(q, s, tab, f) {
   p.set('q', q);
   p.set('s', String(s));
   p.set('tab', tab);
+  p.set('ia', g_state.ia ? '1' : '0');
   if (f) p.set('f', f);
   return 'aw-search.html?' + p.toString();
 }
@@ -2833,16 +2844,18 @@ document.addEventListener('DOMContentLoaded', function() {
   const searchInput = document.getElementById('g-search-input');
   searchInput.value = g_state.q;
 
-  // Autocompletar + pesquisas recentes. Tem de ser ligado ANTES do listener
-  // de Enter em baixo: quando uma sugestão é escolhida, o aw-suggest.js
-  // cancela esta submissão com stopImmediatePropagation.
+  // Autocompletar + recentes, suspensos enquanto o Modo IA está ativo.
+  // Tem de ser ligado ANTES do listener de Enter em baixo: quando uma sugestão
+  // é escolhida, o aw-suggest.js cancela esta submissão com stopImmediatePropagation.
   if (window.AwSuggest) {
     window.AwSuggest.attach({
       input: searchInput,
       dropdown: document.getElementById('g-sb-sugg'),
       geo: g_geo,
+      enabled: function() { return !g_state.ia; },
       onSubmit: function(q) { navigate(q, 0, g_state.tab, true); },
     });
+    searchInput.setAttribute('aria-autocomplete', g_state.ia ? 'none' : 'list');
   }
 
   function submitTopSearch() {
@@ -2998,7 +3011,7 @@ document.addEventListener('DOMContentLoaded', function() {
         for (const m of st.messages || []) {
           messages.push({ role: m.role, text: m.role === 'user' ? m.text : blocksToMd(m.blocks), sources: m.sources || [] });
         }
-        sendToNeuriaSite({ provider: 'copilot', query: st.query, conversation: st.conversation, messages, sources: st.sources || [] });
+        window.AwNeuriaHandoff.send({ provider: 'copilot', query: st.query, conversation: st.conversation, messages, sources: st.sources || [] });
       }
       return;
     }
@@ -3010,38 +3023,10 @@ document.addEventListener('DOMContentLoaded', function() {
       const summary = g_googleAiCache.get(key);
       const st = g_googleAiChats.get(q);
       const messages = st ? st.messages.map(m => ({ role: m.role, text: m.text, sources: m.sources || [] })) : [{ role: 'user', text: q }, ...(summary && summary.text ? [{ role: 'assistant', text: summary.text, sources: summary.sources || [] }] : [])];
-      sendToNeuriaSite({ provider: g_aiProvider, query: q, conversationId: (st && st.conversationId) || (summary && summary.conversationId) || null, messages, sources: (summary && summary.sources) || [] });
+      window.AwNeuriaHandoff.send({ provider: g_aiProvider, query: q, conversationId: (st && st.conversationId) || (summary && summary.conversationId) || null, messages, sources: (summary && summary.sources) || [] });
       return;
     }
   });
-
-  function sendToNeuriaSite(payload) {
-    let targetUrl = 'http://127.0.0.1:5174/';
-    try { targetUrl = localStorage.getItem('aw-neuria-site-url') || targetUrl; } catch (e) {}
-    const bytes = new TextEncoder().encode(JSON.stringify(payload));
-    let bin = '';
-    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-    const b64 = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    const cleanTarget = targetUrl.replace(/#.*$/, '');
-    const urlWithHash = b64.length < 14000 ? cleanTarget + '#/?handoff=' + encodeURIComponent(b64) : cleanTarget + '#/';
-    const win = window.open(urlWithHash, '_blank');
-    const bc = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('areaway-ai-bridge') : null;
-    const relay = () => {
-      try { if (win) win.postMessage({ type: 'areaway:handoff', payload }, '*'); } catch (e) {}
-      if (bc) bc.postMessage({ type: 'areaway:handoff', payload });
-    };
-    const onReady = ev => {
-      if (ev.data && ev.data.type === 'neuria:ready') {
-        relay();
-        window.removeEventListener('message', onReady);
-        if (bc) bc.close();
-      }
-    };
-    window.addEventListener('message', onReady);
-    if (bc) bc.onmessage = ev => { if (ev.data && ev.data.type === 'neuria:ready') relay(); };
-    setTimeout(relay, 800);
-    setTimeout(() => { window.removeEventListener('message', onReady); if (bc) bc.close(); }, 15000);
-  }
 
   document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape' && g_googleAiChatOpenKey) closeGoogleAiChat();

@@ -16,6 +16,15 @@ possíveis:
   pesquisas por `GET` e as mensagens de seguimento do Copilot por `POST`,
   reutilizando a sessão anónima do Bing através de um cookie HttpOnly.
 
+O endpoint Netlify `https://area-way-search.netlify.app/api/office-copilot`
+permite ao Neuria Office usar o mesmo Copilot sem instalar um modelo nem
+iniciar a ponte local. Envia `POST` JSON com `{ "message": "..." }` para
+começar, ou `{ "message": "...", "conversationId": "..." }` para continuar.
+A resposta inclui `type`, `text` e, quando aplicável, `conversationId`.
+Os cookies de sessão do Bing ficam no servidor e as conversas expiram após
+30 minutos. É um adaptador sobre o fluxo público não oficial do Bing, não uma
+API oficial da Microsoft; o serviço pode limitar ou alterar o acesso.
+
 ## Estrutura
 
 ```
@@ -59,13 +68,14 @@ area-way-search/
 │   └── shared.css
 └── netlify/functions/
     ├── search.js               ← wrapper fino à volta de lib/search-core.js
+    ├── browser-ai.mjs          ← Chromium serverless para Gemini normal
     ├── suggest.js              ← autocomplete (endpoint osjson do Bing)
     └── proxy.js                ← wrapper fino à volta de lib/proxy-core.js
 ```
 
 ## Correr localmente (sem Netlify)
 
-Precisas do [Node.js](https://nodejs.org) (versão 18 ou superior) e do Chrome
+Precisas do [Node.js](https://nodejs.org) (22.17.x, 24.x ou 26+) e do Chrome
 ou Edge para a leitura do Modo IA do Google.
 
 ```
@@ -83,7 +93,7 @@ O servidor local tenta ler as páginas públicas de Gemini (gemini.google.com/ap
 
 No Gemini normal, se o Google mostrar o consentimento de cookies, o scraper escolhe "Rejeitar tudo"; não aceita cookies opcionais.
 
-Esta integração só funciona no servidor local, porque depende de um browser instalado. Os serviços podem exigir sessão autenticada, limitar acesso anónimo ou apresentar verificações; nesse caso a aplicação pára e mostra o motivo, sem tentar contorná-las. A estrutura das páginas também pode mudar. O Gemini normal pode pedir login para iniciar uma conversa ou guardar o histórico. O Copilot continua a usar o seu fluxo backend independente.
+O Gemini normal também pode correr na Netlify através de uma Background Function, que pode trabalhar até 15 minutos sem manter uma ligação HTTP aberta. O resultado temporário fica em Netlify Blobs e a página consulta-o durante até cinco minutos; a espera pela resposta do Gemini é limitada a dois minutos. O build descarrega um pack Chromium fixo (cerca de 76 MB) para `public/`; a Function obtém-no pelo próprio domínio Netlify em cada arranque frio, evitando o download do GitHub durante o pedido. Isto aumenta o tamanho do deploy e o tráfego em arranques frios. As conversas ficam na memória da instância aquecida, pelo que uma instância nova pode perder o seguimento. O Google pode exigir login, limitar acesso anónimo ou apresentar verificações; nesse caso a aplicação mostra o motivo e não tenta contorná-las. O Modo IA do Google Search e o ChatGPT continuam disponíveis apenas no servidor local.
 
 Para mudar a porta: `PORT=3000 npm start`.
 
@@ -252,7 +262,8 @@ simples e não depende da CLI.
   medida que chegam. Enquanto o Copilot prepara a resposta, excertos de alta
   confiança aparecem imediatamente; o link abre a pesquisa no Bing. Esta rota
   interna não é uma API pública documentada; pode mudar ou devolver HTTP 429.
-  Se falhar, o motor mantém os excertos e assinala o fallback.
+  O endpoint de integração do Office também depende deste fluxo e herda esses
+  limites. Se falhar, o motor mantém os excertos e assinala o fallback.
 - **Operadores com chips**: escrever `site:pt.wikipedia.org história de
   portugal`, `filetype:pdf`, `intitle:…`, `inurl:…`, aspas (`"frase
   exata"`) ou `-termo` (excluir) mostra chips por baixo da caixa; clicar

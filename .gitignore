@@ -4,3 +4,4 @@ node_modules/
 .env.*
 !.env.example
 dist/
+public/chromium-v158.0.1-pack.x64.tar
