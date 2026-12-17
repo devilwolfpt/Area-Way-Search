@@ -1,7 +1,6 @@
 (function (global) {
   function send(payload) {
-    let targetUrl = 'http://127.0.0.1:5174/';
-    try { targetUrl = global.localStorage.getItem('aw-neuria-site-url') || targetUrl; } catch (error) {}
+    const targetUrl = 'https://devilwolfpt.github.io/Neuria-chat/';
     const bytes = new TextEncoder().encode(JSON.stringify(payload));
     let binary = '';
     for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
