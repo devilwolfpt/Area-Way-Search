@@ -11,7 +11,7 @@ const handoffScript = fs.readFileSync(
   'utf8',
 );
 
-test('opens hosted Neuria Chat and transfers the question and selected provider', () => {
+test('opens hosted Neuria Chat and transfers the question for automatic sending', () => {
   const timers = [];
   let openedUrl = '';
   let storageReads = 0;
@@ -39,6 +39,7 @@ test('opens hosted Neuria Chat and transfers the question and selected provider'
   const payload = {
     provider: 'gemini',
     query: 'Qual é a capital de Portugal?',
+    autoSend: true,
     messages: [{ role: 'user', text: 'Qual é a capital de Portugal?' }],
     sources: [],
   };

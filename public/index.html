@@ -14,12 +14,42 @@
 <script src="aw-config.js"></script>
 <style>
 /* A inicial é o cartaz da casa — o mar e o céu do SVG de referência, o monograma
-   cortado pela linha de água, a barra branca, os cartões escuros e a faixa azul.
+   cortado pela linha de água, as superfícies que acompanham o tema e a faixa azul.
    O que aqui se vê é o que existe: cada controlo faz alguma coisa e nenhuma
    palavra promete o que a página não tem. */
 
 /* O mar, o céu, as nuvens, o véu e a moldura de vidro vivem agora em `shared.css`,
    partilhados por toda a app: esta página só acrescenta o que é seu. */
+
+:root{
+  --home-search-surface:#202020;
+  --home-search-raised:#2b2b2e;
+  --home-search-text:var(--text);
+  --home-search-muted:#96969c;
+  --home-search-border:rgba(255,255,255,.12);
+  --home-control-surface:rgba(255,255,255,.07);
+  --home-control-hover:rgba(255,255,255,.13);
+  --home-control-text:#e2e2e5;
+  --home-card-surface:#282828;
+  --home-card-hover:#313131;
+  --home-tab-surface:rgba(255,255,255,.2);
+  --home-tab-hover:rgba(255,255,255,.34);
+  --home-tab-shadow:0 1px 6px rgba(3,26,48,.35);
+}
+[data-theme=light]{
+  --home-search-surface:var(--bg-elevated);
+  --home-search-raised:var(--bg-input);
+  --home-search-muted:var(--text-secondary);
+  --home-search-border:var(--border);
+  --home-control-surface:var(--bg-hover);
+  --home-control-hover:#e3e5e8;
+  --home-control-text:var(--text-secondary);
+  --home-card-surface:var(--bg-card);
+  --home-card-hover:#f0f1f3;
+  --home-tab-surface:rgba(10,10,13,.06);
+  --home-tab-hover:rgba(10,10,13,.1);
+  --home-tab-shadow:none;
+}
 
 /* O nome da casa escrito por baixo da marca, como na referência. É um `strong`,
    não um `span`, de propósito: o motor de layout troca o texto de um `span`
@@ -66,29 +96,27 @@
   display:flex;flex-direction:column;align-items:center;
   margin-top:clamp(18px,calc(47.6vh - 180px),420px);
   animation:home-rise .55s ease-out both}
-.home-glifo{width:var(--g)}
-.home-glifo img{display:block;width:100%;height:auto}
+.home-glifo{width:var(--g);overflow:hidden;border-radius:var(--r-lg)}
+.home-glifo img{display:block;width:100%;height:auto;border-radius:inherit}
 /* O glifo é uma peça da página, não do cenário: uma só cor por tema, preto no
    claro (`logo-light.png`), branco no escuro (`logo-dark.png`). */
-.home-glifo img.logo-light,.home-faixa img.logo-light{display:none}
-[data-theme=light] .home-glifo img.logo-dark,
+.home-faixa img.logo-light{display:none}
 [data-theme=light] .home-faixa img.logo-dark{display:none}
-[data-theme=light] .home-glifo img.logo-light,
 [data-theme=light] .home-faixa img.logo-light{display:block}
 
 /* ===== A barra ===== */
-/* A barra mantém a superfície grafite nos dois temas, com tinta de alto
-   contraste; a composição de duas linhas só se aplica no Modo IA. */
+/* A barra normal e o compositor IA partilham a mesma superfície em cada tema;
+   a composição de duas linhas só se aplica no Modo IA. */
 .home-form{width:100%;max-width:600px;margin-top:clamp(14px,3.6vh,34px);position:relative;z-index:20;
   animation:home-rise .55s .11s ease-out both}
 .home-searchbar{display:flex;align-items:center;gap:2px;
-  background:#202020;border:1px solid var(--border);border-radius:var(--r-pill);padding:7px 7px 7px 6px;
+  background:var(--home-search-surface);border:1px solid var(--border);border-radius:var(--r-pill);padding:7px 7px 7px 6px;
   box-shadow:0 1px 5px rgba(3,26,48,.16),0 14px 34px -16px rgba(3,26,48,.5);
   transition:box-shadow .2s,background .2s,border-color .2s}
 .home-searchbar:focus-within{box-shadow:0 1px 5px rgba(3,26,48,.16),0 18px 44px -14px rgba(3,26,48,.62)}
 .home-searchbar input{flex:1;min-width:0;border:none;background:transparent;outline:none;
-  font-size:16px;color:#f2f2f4;font-family:inherit;letter-spacing:-.01em;padding:0 6px}
-.home-searchbar input::placeholder{color:#96969c;opacity:1}
+  font-size:16px;color:var(--home-search-text);font-family:inherit;letter-spacing:-.01em;padding:0 6px}
+.home-searchbar input::placeholder{color:var(--home-search-muted);opacity:1}
 .home-ia-tools,.home-ia-actions{display:contents}
 .home-ia-folder,.home-ia-model{display:none}
 .home-ia-close-icon{display:none}
@@ -98,44 +126,44 @@
   grid-template-rows:minmax(40px,1fr) 36px;
   grid-template-areas:"input top-tools" "plus actions";
   gap:4px 8px;height:124px;min-height:124px;padding:10px 12px;border-radius:24px;
-  background:#202020;border-color:rgba(255,255,255,.12);
+  background:var(--home-search-surface);border-color:var(--home-search-border);
   box-shadow:0 14px 36px -18px rgba(0,0,0,.7)}
 .home-form-composer .home-searchbar:focus-within{box-shadow:0 16px 40px -16px rgba(0,0,0,.75)}
 .home-form-composer .home-searchbar input{grid-area:input;align-self:start;height:40px;padding:0 8px;
-  font-size:15px;color:#f2f2f4}
-.home-form-composer .home-searchbar input::placeholder{color:#96969c;opacity:1}
+  font-size:15px;color:var(--home-search-text)}
+.home-form-composer .home-searchbar input::placeholder{color:var(--home-search-muted);opacity:1}
 .home-form-composer .home-ia-tools{grid-area:top-tools;display:flex;align-items:center;
-  justify-self:end;gap:0;overflow:hidden;border:1px solid rgba(255,255,255,.15);
-  border-radius:999px;background:#2b2b2e}
-.home-form-composer .home-mic{width:34px;height:34px;border:0;border-right:1px solid rgba(255,255,255,.12);
-  border-radius:999px 0 0 999px;color:#e2e2e5}
+  justify-self:end;gap:0;overflow:hidden;border:1px solid var(--home-search-border);
+  border-radius:999px;background:var(--home-search-raised)}
+.home-form-composer .home-mic{width:34px;height:34px;border:0;border-right:1px solid var(--home-search-border);
+  border-radius:999px 0 0 999px;color:var(--home-control-text)}
 .home-form-composer .home-ia{display:inline-flex;height:34px;padding:0 10px 0 8px;border:0;border-radius:0 999px 999px 0;
-  background:transparent;color:#f1f1f3;gap:6px}
-.home-form-composer .home-ia:hover{background:rgba(255,255,255,.07)}
-.home-form-composer .home-ia[aria-pressed=true]{background:transparent;color:#f1f1f3}
+  background:transparent;color:var(--home-search-text);gap:6px}
+.home-form-composer .home-ia:hover{background:var(--home-control-surface)}
+.home-form-composer .home-ia[aria-pressed=true]{background:transparent;color:var(--home-search-text)}
 .home-form-composer .home-ia .home-ia-standard-icon{display:block}
 .home-form-composer .home-ia .home-ia-close-icon{display:none}
 .home-form-ia .home-ia .home-ia-standard-icon{display:none}
 .home-form-ia .home-ia .home-ia-close-icon{display:block;width:13px;height:13px}
 .home-form-composer .home-mais{grid-area:plus;width:34px;height:34px;
-  background:rgba(255,255,255,.07);color:#e2e2e5}
-.home-form-composer .home-mais:hover,.home-form-composer .home-mic:hover{background:rgba(255,255,255,.13);
-  color:#fff}
+  background:var(--home-control-surface);color:var(--home-control-text)}
+.home-form-composer .home-mais:hover,.home-form-composer .home-mic:hover{background:var(--home-control-hover);
+  color:var(--home-search-text)}
 .home-form-composer .home-ia-actions{grid-area:actions;display:flex;align-items:center;
   justify-self:end;gap:6px}
 .home-form-composer .home-ia-folder,.home-form-composer .home-ia-model{display:inline-flex;
   align-items:center;justify-content:center;height:34px;border:1px solid transparent;
-  background:transparent;color:#a6a6ac;font:inherit}
+  background:transparent;color:var(--home-search-muted);font:inherit}
 .home-form-composer .home-ia-folder{width:32px;padding:0}
 .home-form-composer .home-ia-folder{cursor:not-allowed;opacity:.78}
 .home-form-composer .home-ia-folder svg{width:17px;height:17px;fill:none;stroke:currentColor;
   stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.home-form-composer .home-ia-model{gap:6px;padding:0 8px;border-color:rgba(255,255,255,.1);
+.home-form-composer .home-ia-model{gap:6px;padding:0 8px;border-color:var(--home-search-border);
   border-radius:9px;font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer}
-.home-form-composer .home-ia-model:focus-within{border-color:rgba(255,255,255,.34);background:rgba(255,255,255,.05)}
+.home-form-composer .home-ia-model:focus-within{border-color:var(--border-btn-a);background:var(--home-control-surface)}
 .home-form-composer .home-ia-model select{max-width:126px;padding:0;border:0;outline:0;appearance:none;
   background:transparent;color:inherit;font:inherit;cursor:pointer}
-.home-form-composer .home-ia-model select option{background:#202020;color:#f2f2f4}
+.home-form-composer .home-ia-model select option{background:var(--home-search-raised);color:var(--home-search-text)}
 .home-form-composer .home-ia-model svg{width:14px;height:14px;fill:none;stroke:currentColor;
   stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .home-form-composer .home-go{width:36px;height:36px;background:#79a8df;color:#111}
@@ -145,9 +173,9 @@
 .home-form-composer .home-go-ai-icon{display:block}
 .home-form-ia~.home-fila{display:none}
 .home-mais,.home-mic,.home-go{width:40px;height:40px;flex-shrink:0;display:flex;align-items:center;
-  justify-content:center;border:none;border-radius:50%;background:none;color:#e2e2e5;cursor:pointer;
+  justify-content:center;border:none;border-radius:50%;background:none;color:var(--home-control-text);cursor:pointer;
   transition:background .15s,color .15s,transform .15s}
-.home-mais:hover,.home-mic:hover{background:rgba(255,255,255,.13);color:#fff}
+.home-mais:hover,.home-mic:hover{background:var(--home-control-hover);color:var(--home-search-text)}
 .home-mais:active,.home-mic:active,.home-go:active{transform:scale(.94)}
 .home-mais svg,.home-mic svg,.home-go svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.9}
 .home-mic-on{color:#3aa4ff!important}
@@ -177,20 +205,20 @@
   max-width:600px;margin-top:clamp(12px,2.2vh,20px);
   animation:home-rise .55s .13s ease-out both}
 .home-cta-cartao{flex:1 1 240px;max-width:282px;display:flex;align-items:center;gap:14px;
-  min-height:56px;padding:0 16px;border:none;border-radius:14px;background:#282828;
-  color:#fff;font:inherit;text-align:left;cursor:pointer;
+  min-height:56px;padding:0 16px;border:1px solid var(--border-soft);border-radius:14px;
+  background:var(--home-card-surface);color:var(--text);font:inherit;text-align:left;cursor:pointer;
   box-shadow:0 10px 26px -18px rgba(3,26,48,.8);transition:background .15s,box-shadow .15s}
-.home-cta-cartao:hover{background:#313131}
-.home-cta-cartao:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.home-cta-cartao[aria-pressed=true]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.55)}
+.home-cta-cartao:hover{background:var(--home-card-hover)}
+.home-cta-cartao:focus-visible{outline:2px solid var(--plasma-1);outline-offset:2px}
+.home-cta-cartao[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--border-btn-a)}
 .home-cta-medalha{width:26px;height:26px;flex-shrink:0;display:flex;align-items:center;
-  justify-content:center;color:#fff}
+  justify-content:center;color:var(--text)}
 .home-cta-medalha svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8}
 .home-cta-medalha .home-ia-faisca{fill:currentColor;stroke:none}
 .home-cta-texto{display:flex;flex-direction:column;gap:2px;min-width:0}
 .home-cta-texto strong{font-size:13.5px;font-weight:600;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis}
-.home-cta-texto span{font-size:11.5px;color:#c4c7c5;white-space:nowrap;overflow:hidden;
+.home-cta-texto span{font-size:11.5px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;
   text-overflow:ellipsis}
 
 /* ===== Os separadores ===== */
@@ -199,14 +227,14 @@
 .home-fila{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
   margin-top:clamp(12px,2.4vh,22px);animation:home-rise .55s .17s ease-out both}
 .home-tab{border:none;cursor:pointer;font:inherit;font-size:12px;font-weight:500;letter-spacing:-.005em;
-  color:#fff;padding:6px 16px;min-height:30px;border-radius:var(--r-pill);
-  background:rgba(255,255,255,.2);
+  color:var(--text);padding:6px 16px;min-height:30px;border-radius:var(--r-pill);
+  background:var(--home-tab-surface);
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-  text-shadow:0 1px 6px rgba(3,26,48,.35);transition:background .15s,color .15s}
-.home-tab:hover{background:rgba(255,255,255,.34)}
+  text-shadow:var(--home-tab-shadow);transition:background .15s,color .15s}
+.home-tab:hover{background:var(--home-tab-hover)}
 .home-tab[aria-pressed=true]{background:#fff;color:#075c70;text-shadow:none;font-weight:700;
   box-shadow:0 6px 18px -8px rgba(3,26,48,.5)}
-.home-tab:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.home-tab:focus-visible{outline:2px solid var(--text);outline-offset:3px}
 
 /* ===== A faixa ===== */
 /* 1240×100 com raio 20 na referência, a marca quase a preencher a altura e o
@@ -480,8 +508,7 @@ label.aw-pz-op{font:inherit;text-align:left}
     <div class="home-box">
       <div class="home-cenario" aria-hidden="true">
         <div class="home-glifo">
-          <img class="logo-dark" src="logo-dark.png" alt="Area Way">
-          <img class="logo-light" src="logo-light.png" alt="Area Way">
+          <img id="home-logo" src="logo-dark.png" alt="Area Way">
         </div>
       </div>
 
@@ -601,6 +628,23 @@ function detectGeo() {
 
 document.addEventListener('DOMContentLoaded', function() {
   const input = document.getElementById('home-input');
+  const homeLogo = document.getElementById('home-logo');
+  const motionPreference = window.matchMedia
+    ? window.matchMedia('(prefers-reduced-motion: reduce)')
+    : null;
+  function atualizarLogo() {
+    const theme = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    const month = String(new Date().getMonth() + 1).padStart(2, '0');
+    homeLogo.src = motionPreference && motionPreference.matches
+      ? 'logo-' + theme + '.png'
+      : 'logo-animations/' + month + '-' + theme + '.svg';
+  }
+  atualizarLogo();
+  new MutationObserver(atualizarLogo).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  });
+  if (motionPreference) motionPreference.addEventListener('change', atualizarLogo);
 
   // A barra diz o que a referência diz. Medido em 390 px: a caixa tem 219 e a
   // frase são 203 — cabe inteira, por isso há uma só palavra para todas as
@@ -670,6 +714,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const meio = atual + (linhaBarra() - (barraR.top + barraR.height / 2)) / z;
     cen.style.marginTop = Math.max(10, Math.round(meio)) + 'px';
   }
+  homeLogo.addEventListener('load', alinharCenario);
   alinharCenario();
   addEventListener('resize', alinharCenario);
   // A moldura monta-se depois desta página estar lida e pode comer altura à
@@ -761,6 +806,7 @@ document.addEventListener('DOMContentLoaded', function() {
     window.AwNeuriaHandoff.send({
       provider: aiProvider,
       query: q,
+      autoSend: true,
       messages: [{ role: 'user', text: q }],
       sources: [],
     });
