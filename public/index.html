@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="shared.css">
 <link rel="stylesheet" href="aw-layout.css">
 <script src="aw-config.js"></script>
+<script src="https://devilwolfpt.github.io/Account-Services/sso-client.js"></script>
 <script src="aw-seasonal-wallpaper.js" defer></script>
 <style>
 /* A inicial é o cartaz da casa — o mar e o céu do SVG de referência, o monograma
@@ -78,14 +79,15 @@
 .home-topbar .aw-tabs-empty span{display:none}
 .home-topbar .aw-tabs-empty svg{width:18px;height:18px;stroke:var(--aw-tinta)}
 /* O «Entrar» da referência, no canto direito: 108×30, verde-petróleo da casa.
-   Entrar, aqui, é entrar num endereço — escreve-lo na barra e ir buscá-lo ao
-   painel. Não há contas neste produto, por isso não há promessa de conta. */
+   Aqui abre o login centralizado do Account Services em popup e mostra o nome
+   da conta quando uma sessão está activa. */
 .home-entrar{order:3;flex-shrink:0;height:30px;padding:0 18px;border:none;
   border-radius:var(--r-pill);background:#075c70;color:#fff;font:inherit;font-size:12px;
   font-weight:600;cursor:pointer;box-shadow:0 6px 16px -8px rgba(3,26,48,.6);
   transition:filter .15s,transform .15s}
 .home-entrar:hover{filter:brightness(1.12)}
 .home-entrar:active{transform:scale(.98)}
+.home-entrar.is-account-user{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
 @keyframes home-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
@@ -699,7 +701,6 @@ document.addEventListener('DOMContentLoaded', function() {
   // frase são 203 — cabe inteira, por isso há uma só palavra para todas as
   // larguras. Quando se lhe pede um endereço (o «Entrar») diz exatamente isso.
   const NORMAL = 'Pesquisar com o Area Way';
-  let aEntrar = false;
   let modoIA = false;
   let homeSuggest = null;
   const aiModel = document.getElementById('home-ia-model');
@@ -717,12 +718,11 @@ document.addEventListener('DOMContentLoaded', function() {
     try { localStorage.setItem(AI_PROVIDER_KEY, aiProvider); } catch (e) {}
   });
   function dizerPlaceholder() {
-    input.placeholder = aEntrar ? 'Escreve o endereço a entrar' :
-      (modoIA ? 'Escreve uma pergunta para a IA...' : NORMAL);
+    input.placeholder = modoIA ? 'Escreve uma pergunta para a IA...' : NORMAL;
   }
   dizerPlaceholder();
   input.addEventListener('blur', function () {
-    if (!input.value.trim()) { aEntrar = false; dizerPlaceholder(); }
+    if (!input.value.trim()) dizerPlaceholder();
   });
 
   // ---- a barra de pesquisa a meio do ecrã ----
@@ -867,20 +867,41 @@ document.addEventListener('DOMContentLoaded', function() {
     else location.assign(url);
   }
 
-  // «Entrar» abre endereços no separador atual e encaminha os restantes textos
-  // pela pesquisa ou pela Neuria-Chat, conforme o modo escolhido.
-  document.getElementById('home-entrar').addEventListener('click', function () {
-    const q = input.value.trim();
-    if (!q) {
-      aEntrar = true;
-      dizerPlaceholder();
-      input.focus();
+  // «Entrar» usa o Account Services por popup. A caixa de pesquisa continua
+  // responsável por abrir endereços e executar pesquisas.
+  const accountButton = document.getElementById('home-entrar');
+  function pintarConta(user) {
+    if (!user) {
+      accountButton.textContent = 'Entrar';
+      accountButton.classList.remove('is-account-user');
+      accountButton.title = 'Entrar com Account Services';
+      accountButton.setAttribute('aria-label', 'Entrar com Account Services');
       return;
     }
-    if (window.AwSuggest) window.AwSuggest.remember(q);
-    if (window.AwBrowser && AwBrowser.pareceURL(q)) openUrl(AwBrowser.normalizar(q));
-    else if (modoIA) goAiChat(q);
-    else goSearch(q);
+    const nome = String(user.name || user.email || 'Conta').trim();
+    accountButton.textContent = nome;
+    accountButton.classList.add('is-account-user');
+    accountButton.title = 'Sair de ' + nome;
+    accountButton.setAttribute('aria-label', 'Terminar sessão de ' + nome);
+  }
+  if (window.AccountServicesSSO) {
+    AccountServicesSSO.init({
+      appName: 'Area Way Search 2',
+      appLogo: location.origin + '/logo-dark.png',
+      ssoOrigin: 'https://devilwolfpt.github.io/Account-Services/',
+      mode: 'popup',
+      onLogin: pintarConta,
+      onLogout: function () { pintarConta(null); },
+    });
+    pintarConta(AccountServicesSSO.getUser());
+  }
+  accountButton.addEventListener('click', function () {
+    if (!window.AccountServicesSSO) return;
+    if (AccountServicesSSO.isLoggedIn()) {
+      AccountServicesSSO.logout(false);
+    } else {
+      AccountServicesSSO.login();
+    }
   });
 
   // Autocompletar + pesquisas recentes, suspensos no Modo IA. Ligado antes
