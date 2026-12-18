@@ -236,25 +236,6 @@
   box-shadow:0 6px 18px -8px rgba(3,26,48,.5)}
 .home-tab:focus-visible{outline:2px solid var(--text);outline-offset:3px}
 
-/* ===== A faixa ===== */
-/* 1240×100 com raio 20 na referência, a marca quase a preencher a altura e o
-   botão branco de 40 encostado à direita. */
-.home-faixa{margin-top:auto;width:100%;display:flex;align-items:center;min-height:100px;
-  gap:clamp(14px,2.4vw,26px);padding:14px clamp(18px,2.6vw,32px);
-  border-radius:20px;background:linear-gradient(100deg,#084f9e 0%,#0b6fc6 46%,#2da3e4 100%);
-  box-shadow:0 20px 44px -24px rgba(3,26,48,.62)}
-.home-faixa img{width:clamp(56px,8.4vw,112px);height:auto;flex-shrink:0}
-.home-faixa-texto{display:flex;flex-direction:column;gap:4px;min-width:0}
-.home-faixa-texto strong{font-family:var(--font-display);font-size:clamp(16px,1.5vw,20px);
-  font-weight:700;letter-spacing:-.02em;color:#f2fbf8}
-.home-faixa-texto span{font-size:12.5px;color:#e6f6f2}
-.home-faixa-btn{margin-left:auto;flex-shrink:0;display:inline-flex;align-items:center;
-  justify-content:center;height:40px;padding:0 clamp(16px,2vw,24px);border-radius:var(--r-pill);
-  background:#fff;color:#075c70;font-size:13px;font-weight:600;
-  transition:box-shadow .15s,transform .15s}
-.home-faixa-btn:hover{box-shadow:0 8px 20px -8px rgba(0,0,0,.4)}
-.home-faixa-btn:active{transform:scale(.98)}
-
 /* ===== O rodapé ===== */
 .home-rodape{margin-top:clamp(12px,2.4vh,22px);display:flex;flex-wrap:wrap;align-items:center;
   justify-content:center;gap:9px;font-size:11.5px;color:rgba(255,255,255,.9);
@@ -427,10 +408,6 @@ label.aw-pz-op{font:inherit;text-align:left}
   .home-form-composer .home-mic,.home-form-composer .home-go{width:var(--tap);height:var(--tap)}
   .home-form-composer .home-mais{width:var(--tap);height:var(--tap)}
 }
-@media(max-width:640px){
-  .home-faixa{flex-wrap:wrap}
-  .home-faixa-btn{margin-left:0;width:100%}
-}
 @media(max-width:560px){
   /* At narrow widths the mode switch stays on the card below the search bar. */
   .home-ia{display:none}
@@ -441,12 +418,9 @@ label.aw-pz-op{font:inherit;text-align:left}
   .home-form-composer .home-ia-model{gap:4px;padding:0 7px}
   .home-form-composer .home-ia-model select{max-width:112px}
   .home-cta-cartao{flex:1 1 100%;max-width:none}
-  /* No telemóvel o cartaz tem de caber num ecrã: as respiras entre as peças
-     encolhem todas, e a faixa passa a ser compacta. */
+  /* No telemóvel, as respiras entre as peças encolhem todas. */
   .home-form{margin-top:12px}
   .home-fila{margin-top:12px}
-  .home-faixa{gap:12px;padding:12px;min-height:0}
-  .home-faixa img{width:46px}
   .home-rodape{margin-top:10px}
 }
 /* Deitada ao colo, a home deixa de se centrar à vertical: o telemóvel tem
@@ -460,18 +434,33 @@ label.aw-pz-op{font:inherit;text-align:left}
   .home-cenario,.home-form,.home-fila{animation:none}
   .home-mic-on svg{animation:none}
 }
-html.home-idle-locked .home-cenario,
 html.home-idle-locked .home-form,
 html.home-idle-locked .home-cta,
 html.home-idle-locked .home-fila,
 html.home-idle-locked .home-pincel,
-html.home-idle-locked .aw-pz{display:none!important}
-html.home-idle-locked [data-aw-clock]{
-  display:flex!important;visibility:visible!important;opacity:1!important
-}
-html.home-idle-locked [data-aw-clock].home-idle-clock-visible{
-  position:fixed!important;top:16px!important;left:16px!important;z-index:10002!important;
-  margin:0!important
+html.home-idle-locked .aw-pz,
+html.home-idle-locked .home-lock-button{display:none!important}
+html.home-idle-locked .home-glifo{display:none}
+.home-idle-center-clock{display:none;color:var(--aw-tinta);font:500 clamp(24px,5vw,44px) var(--mono);
+  letter-spacing:.06em;text-shadow:0 2px 14px rgba(0,0,0,.4)}
+html.home-idle-locked .home-idle-center-clock{display:block}
+.home-idle-links{display:none;flex-wrap:wrap;justify-content:center;align-items:center;
+  gap:8px;margin-top:18px;color:var(--aw-tinta);font-size:12px}
+html.home-idle-locked .home-idle-links{display:flex}
+.home-idle-links a:hover,.home-idle-links button:hover{text-decoration:underline;text-underline-offset:3px}
+.home-idle-links-sep{opacity:.55}
+.home-idle-links button{border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.home-lock-button{width:34px;height:34px;flex-shrink:0;display:grid;place-items:center;
+  border:1px solid var(--aw-veu-borda);border-radius:50%;background:var(--aw-veu);
+  color:var(--aw-tinta);cursor:pointer;transition:background .15s,transform .15s}
+.home-lock-button:hover{background:var(--aw-veu-borda)}
+.home-lock-button:active{transform:scale(.94)}
+.home-lock-button svg{width:16px;height:16px;fill:none;stroke:currentColor;
+  stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.home-lock-button:focus-visible{outline:2px solid var(--plasma-1);outline-offset:2px}
+@media(max-width:560px){
+  .home-lock-button{width:var(--tap);height:var(--tap)}
+  .home-lock-button svg{width:18px;height:18px}
 }
 .home-idle-prompt{position:fixed;z-index:10001;right:16px;bottom:16px;display:flex;
   flex-direction:column;gap:12px;width:min(320px,calc(100vw - 32px));padding:16px;
@@ -528,6 +517,13 @@ html.home-idle-locked [data-aw-clock].home-idle-clock-visible{
 
   <div class="aw-main home-main">
     <div class="home-topbar">
+      <button type="button" class="home-lock-button" id="home-lock-button"
+              title="Bloquear ecrã" aria-label="Bloquear ecrã">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4.5" y="10" width="15" height="10" rx="2"></rect>
+          <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+        </svg>
+      </button>
       <div class="aw-theme-toggle" id="g-theme-toggle" title="Alternar tema">
         <svg id="g-theme-icon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
       </div>
@@ -537,10 +533,17 @@ html.home-idle-locked [data-aw-clock].home-idle-clock-visible{
     </div>
 
     <div class="home-box">
-      <div class="home-cenario" aria-hidden="true">
+      <div class="home-cenario">
         <div class="home-glifo">
           <img id="home-logo" src="logo-dark.png" alt="Area Way">
         </div>
+        <time class="home-idle-center-clock" id="home-idle-center-clock" aria-label="Hora atual" hidden></time>
+        <nav class="home-idle-links" aria-label="Navegação do ecrã bloqueado">
+          <a href="explorar.html">Explorar</a><span class="home-idle-links-sep">·</span>
+          <a href="guardados.html">Guardados</a><span class="home-idle-links-sep">·</span>
+          <a href="definicoes.html">Definições</a><span class="home-idle-links-sep">·</span>
+          <button type="button" id="home-ajuda">atalhos de teclado</button>
+        </nav>
       </div>
 
       <form id="home-form" class="home-form">
@@ -620,21 +623,7 @@ html.home-idle-locked [data-aw-clock].home-idle-clock-visible{
         </div>
       </div>
 
-      <div class="home-faixa">
-        <img class="logo-dark" src="logo-dark.png" alt="">
-        <img class="logo-light" src="logo-light.png" alt="">
-        <div class="home-faixa-texto">
-          <strong>Area Way Search 2</strong>
-          <span>Os teus atalhos, as tuas cores, a tua página inicial.</span>
-        </div>
-        <a class="home-faixa-btn" href="definicoes.html">Personalizar a página inicial</a>
-      </div>
-
       <footer class="home-rodape">
-        <a href="explorar.html">Explorar</a><span>·</span>
-        <a href="guardados.html">Guardados</a><span>·</span>
-        <a href="definicoes.html">Definições</a><span>·</span>
-        <button type="button" class="home-rodape-btn" id="home-ajuda">atalhos de teclado</button>
         <button type="button" class="home-pincel" id="home-pincel"
           aria-haspopup="dialog" aria-expanded="false" title="Personalizar o fundo e as cores">
           <svg viewBox="0 0 24 24" aria-hidden="true">

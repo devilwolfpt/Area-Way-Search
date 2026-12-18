@@ -43,8 +43,13 @@
         'html.aw-natal-wallpaper body::before,html.aw-natal-wallpaper body::after{display:none!important}' +
         'html.aw-natal-wallpaper #aw-mar{display:none!important}' +
         'html.aw-natal-wallpaper #aw-seasonal-wallpaper{position:fixed;inset:0;width:100%;height:100%;' +
-        'height:100dvh;border:0;z-index:0;pointer-events:none}' +
-        'html.aw-natal-wallpaper .aw-shell{position:relative;z-index:1}';
+        'height:100dvh;border:0;z-index:0}' +
+        'html.aw-natal-wallpaper .aw-shell{position:relative;z-index:1;pointer-events:none}' +
+        'html.aw-natal-wallpaper .aw-shell :is(a,button,input,select,textarea,summary,label,[role],[tabindex],' +
+        '[contenteditable],[data-aw-tabs],[data-aw-peca],[data-tab],[data-q],[data-url],[data-cat],[data-action],' +
+        '.aw-logo,.aw-nav-item,.aw-theme-toggle,.aw-tabs-preview,.aw-at-alvo,.awctx-item,.awctx-b,.awwp,' +
+        '.aw-ed-pega,.ex-card,.ex-chip,.sv-title,.g-title,.g-tools-btn,.g-topnews-card,.g-ent-card,' +
+        '.g-know-more,.g-img-card,.g-avatar,.g-pag span){pointer-events:auto}';
       document.head.appendChild(style);
     }
     if (!frame) {
