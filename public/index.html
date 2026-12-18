@@ -460,6 +460,27 @@ label.aw-pz-op{font:inherit;text-align:left}
   .home-cenario,.home-form,.home-fila{animation:none}
   .home-mic-on svg{animation:none}
 }
+.home-idle-lock{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;
+  padding:24px;background:rgba(5,12,22,.88);-webkit-backdrop-filter:blur(18px);
+  backdrop-filter:blur(18px);color:#fff;text-align:center}
+.home-idle-lock[hidden]{display:none}
+.home-idle-lock-card{width:min(100%,360px);padding:34px 28px;border:1px solid rgba(255,255,255,.18);
+  border-radius:24px;background:rgba(12,20,30,.78);box-shadow:0 24px 80px rgba(0,0,0,.35)}
+.home-idle-lock-icon{width:34px;height:34px;margin:0 auto 18px;fill:none;stroke:currentColor;
+  stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;color:#9bcaff}
+.home-idle-lock-title{font-family:var(--font-display);font-size:22px;font-weight:600}
+.home-idle-lock-time{margin-top:12px;font:500 28px var(--mono);letter-spacing:.04em}
+.home-idle-lock-hint{margin-top:16px;color:rgba(255,255,255,.72);font-size:13px;line-height:1.5}
+.home-idle-lock-button{margin-top:22px;min-height:40px;padding:0 18px;border:1px solid rgba(255,255,255,.24);
+  border-radius:999px;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:13px;
+  cursor:pointer}
+.home-idle-lock-button:hover{background:rgba(255,255,255,.17)}
+html.home-idle-locked .home-cenario,
+html.home-idle-locked .home-form,
+html.home-idle-locked .home-cta,
+html.home-idle-locked .home-fila,
+html.home-idle-locked .home-pincel,
+html.home-idle-locked .aw-pz{display:none!important}
 </style>
 </head>
 <body>
@@ -616,6 +637,22 @@ label.aw-pz-op{font:inherit;text-align:left}
     </div>
   </div>
 </div>
+
+<section class="home-idle-lock" id="home-idle-lock" role="dialog" aria-modal="true"
+         aria-labelledby="home-idle-lock-title" hidden>
+  <div class="home-idle-lock-card">
+    <svg class="home-idle-lock-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="4.5" y="10" width="15" height="10" rx="2"></rect>
+      <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+    </svg>
+    <h1 class="home-idle-lock-title" id="home-idle-lock-title">Ecrã bloqueado</h1>
+    <div class="home-idle-lock-time" id="home-idle-lock-time" aria-live="off"></div>
+    <p class="home-idle-lock-hint">A página foi bloqueada por inatividade.</p>
+    <button class="home-idle-lock-button" id="home-idle-lock-button" type="button">
+      Clica ou prime uma tecla para desbloquear
+    </button>
+  </div>
+</section>
 
 <script>
 // Mesma deteção de idioma/região que o aw-search.html usa — dá prioridade
@@ -943,5 +980,6 @@ document.addEventListener('DOMContentLoaded', function() {
 <script src="aw-livre.js"></script>
 <script src="aw-editor.js"></script>
 <script src="aw-neuria-handoff.js"></script>
+<script src="aw-idle-lock.js"></script>
 </body>
 </html>
