@@ -469,6 +469,28 @@ html.home-idle-locked .aw-pz{display:none!important}
 html.home-idle-locked [data-aw-clock]{
   display:flex!important;visibility:visible!important;opacity:1!important
 }
+html.home-idle-locked [data-aw-clock].home-idle-clock-visible{
+  position:fixed!important;top:16px!important;left:16px!important;z-index:10002!important;
+  margin:0!important
+}
+.home-idle-prompt{position:fixed;z-index:10001;right:16px;bottom:16px;display:flex;
+  flex-direction:column;gap:12px;width:min(320px,calc(100vw - 32px));padding:16px;
+  border:1px solid var(--border-soft);border-radius:14px;background:var(--bg-elevated);
+  color:var(--text);box-shadow:0 12px 36px rgba(0,0,0,.24)}
+.home-idle-prompt[hidden]{display:none}
+.home-idle-prompt-question{font-size:13px;font-weight:600;line-height:1.45}
+.home-idle-prompt-actions{display:flex;justify-content:flex-end;gap:8px}
+.home-idle-prompt-button{min-width:64px;height:34px;padding:0 12px;border:1px solid var(--border-btn);
+  border-radius:var(--r-pill);background:var(--bg-hover);color:var(--text);font:inherit;
+  font-size:12px;font-weight:600;cursor:pointer}
+.home-idle-prompt-button:hover{background:var(--bg-input)}
+.home-idle-prompt-button-yes{background:var(--plasma-1);border-color:transparent;color:var(--btn-pri-text)}
+.home-idle-prompt-button-yes:hover{filter:brightness(1.08)}
+.home-idle-prompt-error{font-size:12px;line-height:1.4;color:#c62828}
+.home-idle-prompt-error[hidden]{display:none}
+@media(max-width:560px){
+  .home-idle-prompt{right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+}
 </style>
 </head>
 <body>
@@ -625,6 +647,17 @@ html.home-idle-locked [data-aw-clock]{
     </div>
   </div>
 </div>
+
+<aside class="home-idle-prompt" id="home-idle-prompt" aria-label="Opções do ecrã de bloqueio" hidden>
+  <p class="home-idle-prompt-question">Queres remover o ecrã de bloqueio por inatividade?</p>
+  <p class="home-idle-prompt-error" id="home-idle-prompt-error" role="alert" hidden>
+    Não foi possível guardar a preferência. Tenta novamente.
+  </p>
+  <div class="home-idle-prompt-actions">
+    <button class="home-idle-prompt-button" id="home-idle-prompt-no" type="button">Não</button>
+    <button class="home-idle-prompt-button home-idle-prompt-button-yes" id="home-idle-prompt-yes" type="button">Sim</button>
+  </div>
+</aside>
 
 <script>
 // Mesma deteção de idioma/região que o aw-search.html usa — dá prioridade

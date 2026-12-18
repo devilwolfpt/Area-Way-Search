@@ -131,7 +131,8 @@
     var now = new Date();
     var h = String(now.getHours()).padStart(2, '0');
     var m = String(now.getMinutes()).padStart(2, '0');
-    var text = h + ':' + m;
+    var s = String(now.getSeconds()).padStart(2, '0');
+    var text = h + ':' + m + ':' + s;
     var els = document.querySelectorAll('[data-aw-clock]');
     for (var i = 0; i < els.length; i++) els[i].textContent = text;
   }
@@ -139,7 +140,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     renderAll();
     tickClock();
-    setInterval(tickClock, 15000);
+    setInterval(tickClock, 1000);
   });
 
   // Outro separador guardou/removeu algo — mantém o mosaico atual.
