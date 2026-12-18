@@ -87,6 +87,20 @@ npm start
 Depois abre **http://localhost:8080** no browser. Este servidor serve os
 HTML e responde às pesquisas ao mesmo tempo — não precisas de mais nada.
 
+### Usar o Area Way como página Nova Tab
+
+A extensão em `extension/google-ai-bridge/` pode substituir a página Nova Tab
+do Chrome, Edge e navegadores Chromium compatíveis. Carrega a pasta em
+`chrome://extensions` com o **Modo de programador** ativo e seleciona
+**Carregar desempaquetada**. Ao clicar no `+` do browser, abre-se o Area Way
+projetado em vez da página Nova Tab do Google.
+
+Por defeito, a extensão abre `https://area-way-search.netlify.app/`. Para usar
+outra instalação (por exemplo, `http://localhost:8080/`), guarda esse endereço
+na chave `aw-new-tab-url` do `chrome.storage.sync`. O site continua a funcionar
+sem a extensão; a extensão é necessária apenas para substituir a Nova Tab
+nativa.
+
 ### Gemini normal, Gemini Modo IA e ChatGPT
 
 O servidor local tenta ler as páginas públicas de Gemini (gemini.google.com/app), Modo IA do Google Search e ChatGPT, sem API e sem janela visível. Usa contextos headless temporários, isolados dos perfis do Chrome/Edge. O seletor escolhe um único provider por pesquisa e mantém o chat de seguimento quando a página permite.

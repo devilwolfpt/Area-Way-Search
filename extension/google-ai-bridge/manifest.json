@@ -4,17 +4,23 @@
   "version": "1.0.0",
   "description": "Connects Area Way Search to Google AI Mode and ChatGPT through your signed-in browser session.",
   "permissions": ["storage"],
+  "chrome_url_overrides": {
+    "newtab": "newtab.html"
+  },
   "host_permissions": [
     "https://www.google.com/*",
     "https://google.com/*",
     "https://www.google.pt/*",
     "https://google.pt/*",
+    "https://area-way-search.netlify.app/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*",
     "https://chatgpt.com/*"
   ],
   "background": { "service_worker": "service-worker.js" },
   "content_scripts": [
     {
-      "matches": ["http://localhost/*", "http://127.0.0.1/*"],
+      "matches": ["http://localhost/*", "http://127.0.0.1/*", "https://area-way-search.netlify.app/*"],
       "js": ["app-bridge.js"],
       "run_at": "document_start"
     },
