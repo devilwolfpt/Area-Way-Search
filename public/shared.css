@@ -219,6 +219,30 @@ html.aw-cor body::before{background:linear-gradient(180deg,rgba(0,0,0,.02),rgba(
 .aw-nav-item.aw-nav-a{color:var(--text)}
 .aw-nav-item.aw-nav-a svg{stroke:var(--text)}
 .aw-sidebar-bottom{margin-top:auto;width:100%;padding:0 12px}
+.aw-bar-esquerda>.aw-nav-item{
+  display:flex!important;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  width:100%;
+  min-height:44px;
+  color:var(--aw-tinta-suave)
+}
+.aw-bar-esquerda>.aw-nav-item svg{
+  display:block!important;
+  width:19px!important;
+  height:19px!important;
+  stroke:currentColor;
+  fill:none;
+  stroke-width:1.6
+}
+.aw-bar-esquerda>.aw-nav-item span{
+  display:block!important;
+  font-size:10.5px;
+  font-weight:500;
+  line-height:1.2
+}
 
 /* ===== Coluna principal ===== */
 .aw-main{flex:1;min-width:0;display:flex;flex-direction:column}

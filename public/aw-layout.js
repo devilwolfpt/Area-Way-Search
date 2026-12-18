@@ -27,10 +27,10 @@
   var SELEÇÕES = {
     logotipo: '.aw-logo',
     relogio: '.aw-clock',
-    pesquisar: '.aw-nav-item[href="index.html"]',
-    explorar: '.aw-nav-item[href="explorar.html"]',
-    guardados: '.aw-nav-item[href="guardados.html"]',
-    definicoes: '.aw-nav-item[href="definicoes.html"]',
+    pesquisar: '.aw-nav-item[href="index.html"],.aw-nav-item[href="/"],.aw-nav-item[href="./"]',
+    explorar: '.aw-nav-item[href="explorar.html"],.aw-nav-item[href="/explorar"],.aw-nav-item[href="./explorar.html"]',
+    guardados: '.aw-nav-item[href="guardados.html"],.aw-nav-item[href="/guardados"],.aw-nav-item[href="./guardados.html"]',
+    definicoes: '.aw-nav-item[href="definicoes.html"],.aw-nav-item[href="/definicoes"],.aw-nav-item[href="./definicoes.html"]',
     abas: '[data-aw-tabs]',
     tema: '.aw-theme-toggle'
   };
@@ -87,6 +87,14 @@
     for (i = 0; i < nomes.length; i++) {
       id = nomes[i];
       alvo = (nav ? nav.querySelector(SELEÇÕES[id]) : null) || shell.querySelector(SELEÇÕES[id]);
+      if (!alvo && nav) {
+        var navegações = nav.querySelectorAll('.aw-nav-item');
+        var rótulos = { pesquisar: 'Pesquisar', explorar: 'Explorar', guardados: 'Guardados', definicoes: 'Definições' };
+        var j;
+        for (j = 0; j < navegações.length; j++) {
+          if ((navegações[j].textContent || '').trim() === rótulos[id]) { alvo = navegações[j]; break; }
+        }
+      }
       if (alvo) PEÇAS[id] = alvo;
     }
     if (nav && nav.parentNode) nav.parentNode.removeChild(nav);
