@@ -132,6 +132,9 @@
       el = PEÇAS[id];
       if (!el) continue;
       borda = L.borda[id];
+      if (id === 'pesquisar' || id === 'explorar' || id === 'guardados' || id === 'definicoes') {
+        borda = 'esquerda';
+      }
       el.classList.add('aw-peca');
       el.setAttribute('data-aw-peca', id);
       el.setAttribute('data-aw-borda', borda);
@@ -344,6 +347,7 @@
     pronto = montar();
     if (!pronto) return;
     colocar();
+    root.classList.add('aw-layout-ready');
     ligarEventos();
     // Se o painel ligou o modo de arrasto antes de a página estar montada, a
     // mensagem ficou guardada em `editar`; é agora que se pôe na vista, e o

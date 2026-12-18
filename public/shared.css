@@ -144,6 +144,7 @@ img{max-width:100%;vertical-align:middle}
 ::selection{background:color-mix(in srgb,var(--plasma-1) 33%,transparent)}
 
 .aw-shell{display:flex;min-height:var(--aw-vh,100vh);position:relative;z-index:1}
+html:not(.aw-layout-ready) .aw-shell{visibility:hidden}
 
 /* ===== O mar como fundo de toda a app =====
    O `<canvas id="aw-mar">` é pintado pelo aw-mar.js e fica fixo atrás da
