@@ -11,6 +11,7 @@
 
 /* ===== Barras ===== */
 .aw-bar{display:flex;align-items:center;gap:14px;flex-shrink:0;background:var(--bg-side);z-index:5}
+.aw-mobile-nav{display:none}
 /* Uma borda sem peças não é nada: desaparece, senão comia largura e altura à
    coluna. No modo de edição volta sempre, porque é para lá que se arrasta. */
 .aw-bar:empty{display:none}
@@ -79,6 +80,41 @@
    conteúdo e a barra de baixo ocupam a linha inteira. Uma borda por linha era
    três faixas empilhadas em cima do texto. */
 @media(max-width:860px){
+  html,body{max-width:100%;overflow-x:hidden}
+  body{min-height:100dvh}
+  .aw-shell[data-aw-layout]{flex-direction:column;flex-wrap:nowrap}
+  .aw-shell[data-aw-layout] .aw-rows{display:flex;flex-direction:column}
+  .aw-shell[data-aw-layout] .aw-main{order:1;flex:1 1 auto;width:100%;min-width:0;
+    padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  .aw-shell[data-aw-layout] .aw-bar-cima,
+  .aw-shell[data-aw-layout] .aw-bar-direita,
+  .aw-shell[data-aw-layout] .aw-bar-baixo{display:none!important}
+  .aw-shell[data-aw-layout] .aw-bar-esquerda{
+    order:99;position:fixed!important;left:0!important;right:0!important;
+    bottom:0!important;top:auto!important;width:100%!important;height:calc(64px + env(safe-area-inset-bottom,0px));
+    min-height:64px;flex-direction:row!important;align-items:stretch!important;
+    justify-content:space-around!important;padding:4px 4px env(safe-area-inset-bottom,0px)!important;
+    gap:0!important;overflow:hidden!important;border-left:none!important;border-right:none!important;
+    border-top:1px solid var(--aw-veu-borda)!important;border-bottom:none!important;
+    z-index:1000!important;background:var(--aw-veu)!important;
+    -webkit-backdrop-filter:blur(18px) saturate(1.18)!important;
+    backdrop-filter:blur(18px) saturate(1.18)!important
+  }
+  .aw-shell[data-aw-layout] .aw-bar-esquerda>.aw-peca:not([data-aw-peca="pesquisar"]):not([data-aw-peca="explorar"]):not([data-aw-peca="guardados"]):not([data-aw-peca="definicoes"]){
+    display:none!important
+  }
+  .aw-shell[data-aw-layout] .aw-bar-esquerda>.aw-nav-item{
+    flex:1 1 25%!important;width:25%!important;max-width:25%!important;
+    min-height:56px!important;height:56px!important;padding:5px 2px!important;
+    flex-direction:column!important;justify-content:center!important;gap:3px!important;
+    border-radius:10px
+  }
+  .aw-shell[data-aw-layout] .aw-bar-esquerda>.aw-nav-item svg{
+    width:20px!important;height:20px!important
+  }
+  .aw-shell[data-aw-layout] .aw-bar-esquerda>.aw-nav-item span{
+    font-size:9.5px!important;line-height:1.1!important
+  }
   .aw-shell[data-aw-layout]{flex-direction:row;flex-wrap:wrap;align-items:stretch;align-content:flex-start}
   .aw-shell[data-aw-layout] .aw-rows{display:contents}
   .aw-bar-cima{order:1}
@@ -116,4 +152,68 @@
   /* No arrasto uma borda vazia também se mostra, e vazia não tem largura
      nenhuma: estes 84 px são o sítio onde se pode largar. */
   .aw-shell[data-aw-edit] .aw-bar-esquerda,.aw-shell[data-aw-edit] .aw-bar-direita{min-width:84px}
+}
+
+@media(max-width:860px){
+  html,body{max-width:100%;overflow-x:hidden}
+  .aw-shell[data-aw-layout]{display:flex!important;flex-direction:column!important;flex-wrap:nowrap!important}
+  .aw-shell[data-aw-layout] .aw-rows{display:flex!important;flex-direction:column!important}
+  .aw-shell[data-aw-layout] .aw-main{order:1!important;flex:1 1 auto!important;width:100%!important;
+    min-width:0!important;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))!important}
+  .aw-shell[data-aw-layout] .aw-bar-cima,
+  .aw-shell[data-aw-layout] .aw-bar-direita,
+  .aw-shell[data-aw-layout] .aw-bar-baixo{display:none!important}
+  .aw-shell[data-aw-layout] .aw-bar-esquerda{
+    position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
+    width:100%!important;height:calc(64px + env(safe-area-inset-bottom,0px))!important;
+    min-width:0!important;min-height:64px!important;margin:0!important;
+    display:flex!important;flex-direction:row!important;align-items:stretch!important;
+    justify-content:space-around!important;padding:4px 4px env(safe-area-inset-bottom,0px)!important;
+    gap:0!important;overflow:hidden!important;border:0!important;border-top:1px solid var(--aw-veu-borda)!important;
+    z-index:1000!important;background:var(--aw-veu)!important;
+    -webkit-backdrop-filter:blur(18px) saturate(1.18)!important;
+    backdrop-filter:blur(18px) saturate(1.18)!important
+  }
+  .aw-shell[data-aw-layout] .aw-bar-esquerda>.aw-peca:not([data-aw-peca="pesquisar"]):not([data-aw-peca="explorar"]):not([data-aw-peca="guardados"]):not([data-aw-peca="definicoes"]){
+    display:none!important
+  }
+  .aw-shell[data-aw-layout] .aw-bar-esquerda>.aw-nav-item{
+    flex:1 1 25%!important;width:25%!important;max-width:25%!important;
+    min-height:56px!important;height:56px!important;padding:5px 2px!important;
+    flex-direction:column!important;justify-content:center!important;gap:3px!important;
+    border-radius:10px
+  }
+  .aw-shell[data-aw-layout] .aw-bar-esquerda>.aw-nav-item svg{
+    width:20px!important;height:20px!important
+  }
+  .aw-shell[data-aw-layout] .aw-bar-esquerda>.aw-nav-item span{
+    font-size:9.5px!important;line-height:1.1!important
+  }
+  .aw-shell[data-aw-layout] .aw-bar-esquerda{display:none!important}
+  .aw-mobile-nav{
+    display:flex!important;position:fixed!important;left:0!important;right:0!important;
+    bottom:0!important;top:auto!important;width:100%!important;
+    height:calc(64px + env(safe-area-inset-bottom,0px))!important;
+    align-items:stretch!important;justify-content:space-around!important;
+    padding:4px 4px env(safe-area-inset-bottom,0px)!important;
+    margin:0!important;gap:0!important;z-index:1001!important;
+    border-top:1px solid var(--aw-veu-borda)!important;
+    background:var(--aw-veu)!important;
+    -webkit-backdrop-filter:blur(18px) saturate(1.18)!important;
+    backdrop-filter:blur(18px) saturate(1.18)!important
+  }
+  .aw-mobile-nav-item{
+    flex:1 1 25%!important;width:25%!important;max-width:25%!important;
+    min-height:56px!important;height:56px!important;
+    display:flex!important;flex-direction:column!important;align-items:center!important;
+    justify-content:center!important;gap:3px!important;color:var(--aw-tinta-suave)!important;
+    text-decoration:none!important;border-radius:10px
+  }
+  .aw-mobile-nav-item svg{
+    display:block!important;width:20px!important;height:20px!important;
+    fill:none!important;stroke:currentColor!important;stroke-width:1.6!important
+  }
+  .aw-mobile-nav-item span{
+    display:block!important;font-size:9.5px!important;font-weight:500!important;line-height:1.1!important
+  }
 }

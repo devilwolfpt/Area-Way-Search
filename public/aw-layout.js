@@ -351,9 +351,39 @@
     if (e.data.aw === 'aw-layout-edit') modoEdição(e.data.on);
   });
 
+  function criarNavegaçãoMóvel() {
+    if (!shell || document.querySelector('.aw-mobile-nav')) return;
+    var limpar = location.pathname && !location.pathname.endsWith('.html') &&
+      location.pathname !== '/';
+    var links = [
+      { id: 'pesquisar', label: 'Pesquisar', href: limpar ? '/' : 'index.html',
+        svg: '<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3" stroke-linecap="round"/>' },
+      { id: 'explorar', label: 'Explorar', href: limpar ? '/explorar' : 'explorar.html',
+        svg: '<path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8L12 2z" stroke-linejoin="round"/>' },
+      { id: 'guardados', label: 'Guardados', href: limpar ? '/guardados' : 'guardados.html',
+        svg: '<path d="M6 3h12v18l-6-4-6 4V3z" stroke-linejoin="round"/>' },
+      { id: 'definicoes', label: 'Definições', href: limpar ? '/definicoes' : 'definicoes.html',
+        svg: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33-1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" stroke-linejoin="round"/>' }
+    ];
+    var nav = document.createElement('nav');
+    nav.className = 'aw-mobile-nav';
+    nav.setAttribute('aria-label', 'Navegação principal');
+    for (var i = 0; i < links.length; i++) {
+      var link = document.createElement('a');
+      link.className = 'aw-mobile-nav-item';
+      link.setAttribute('data-aw-mobile-nav', links[i].id);
+      link.href = links[i].href;
+      link.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + links[i].svg +
+        '</svg><span>' + links[i].label + '</span>';
+      nav.appendChild(link);
+    }
+    shell.appendChild(nav);
+  }
+
   function arranque() {
     pronto = montar();
     if (!pronto) return;
+    criarNavegaçãoMóvel();
     colocar();
     root.classList.add('aw-layout-ready');
     ligarEventos();

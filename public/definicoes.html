@@ -196,6 +196,23 @@ html{zoom:1}
   .df-fila{align-items:flex-start;gap:10px}
   .df-rep{width:44px;height:44px}
   .df-btn,.df-tab{min-height:44px}
+  html,body{max-width:100%;overflow-x:hidden}
+  .df-tabs{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+  .df-tabs::-webkit-scrollbar{display:none}
+  .df-tab{flex:0 0 auto;min-height:44px;padding:8px 12px}
+  .df-quadro-top{align-items:flex-start;gap:8px}
+  .df-quadro-t{flex:1 1 100%}
+  .df-select-caixa{max-width:calc(100% - 96px)}
+  .df-modos{margin-left:auto}
+  .df-modo-btn{max-width:180px}
+  .df-modo-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .df-quadro-acoes{flex:1 1 100%;justify-content:flex-end}
+  .df-quadro{height:var(--df-alt,min(52dvh,420px))}
+  .df-col-quadro{top:0}
+  .df-cols{width:100%;min-width:0}
+  .df-bloco,.df-linha{min-width:0}
+  .df-fila-t{min-width:0}
+  .df-fila-s{overflow-wrap:anywhere}
 }
 /* Personalizar não tem lista ao lado: a separatura põe este atributo e a sala
    passa a ser a pré-visualização — a largura toda e a altura que houver até ao
