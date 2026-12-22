@@ -184,6 +184,8 @@
     limparPaleta();                                   // cor solta é só fundo
     corFundo = (corFundo === hex) ? null : hex;       // clicar de novo na ativa apaga
     guardarCor();
+    try { localStorage.setItem(CENA_KEY, corFundo ? 'cor' : 'mar'); } catch (e) {}
+    if (window.AwSeasonalWallpaper && typeof AwSeasonalWallpaper.apply === 'function') AwSeasonalWallpaper.apply();
     mostrar();
   }
   function mudarPaleta(i) {
@@ -194,6 +196,8 @@
       corFundo = null; guardarCor();                  // o fundo passa a vir da paleta
       try { localStorage.setItem(PALETA_KEY, String(i)); } catch (e) {}
     }
+    try { localStorage.setItem(CENA_KEY, paletaAtiva >= 0 ? 'paleta' : 'mar'); } catch (e) {}
+    if (window.AwSeasonalWallpaper && typeof AwSeasonalWallpaper.apply === 'function') AwSeasonalWallpaper.apply();
     mostrar();
   }
 
@@ -308,6 +312,21 @@
   }
 
   function mudar(id) {
+    if (id === 'natal') {
+      corFundo = null; guardarCor(); limparPaleta();
+      try { CENA_KEY && localStorage.setItem(CENA_KEY, 'natal'); } catch (e) {}
+      try { root.style.removeProperty('--bg-img'); } catch (e) {}
+      if (window.AwConfig && typeof AwConfig.definir === 'function') {
+        try { AwConfig.definir('--bg-img', ''); } catch (e) {}
+      }
+      idAtivo = 'natal';
+      root.setAttribute('data-cena', 'natal');
+      mostrar();
+      if (window.AwSeasonalWallpaper && typeof AwSeasonalWallpaper.apply === 'function') {
+        AwSeasonalWallpaper.apply();
+      }
+      return;
+    }
     if (!cenas[id]) return;
     if (corFundo) { corFundo = null; guardarCor(); }
     if (paletaAtiva >= 0) limparPaleta();
@@ -315,6 +334,9 @@
     idAtivo = id;
     try { localStorage.setItem(CENA_KEY, id); } catch (e) {}
     root.setAttribute('data-cena', id);
+    if (window.AwSeasonalWallpaper && typeof AwSeasonalWallpaper.apply === 'function') {
+      AwSeasonalWallpaper.apply();
+    }
     montar();
     aplicarAcento();
     mostrar();
@@ -741,6 +763,8 @@
         notaPZ(partes.notaImg, 'Carregou, mas é grande demais para esta página guardar o ' + de + ': escolhe uma imagem mais leve.', true);
         return;
       }
+      try { localStorage.setItem(CENA_KEY, 'imagem'); } catch (e) {}
+      if (window.AwSeasonalWallpaper && typeof AwSeasonalWallpaper.apply === 'function') AwSeasonalWallpaper.apply();
       dizerImg();
     };
     im.onerror = function () {
@@ -816,6 +840,8 @@
       partes.tirarImg.hidden = true;
       partes.tirarImg.addEventListener('click', function () {
         C.definir('--bg-img', '');
+        try { localStorage.setItem(CENA_KEY, 'mar'); } catch (e) {}
+        if (window.AwSeasonalWallpaper && typeof AwSeasonalWallpaper.apply === 'function') AwSeasonalWallpaper.apply();
         txt.value = '';
         dizerImg();
       });
@@ -915,6 +941,14 @@
     if (!partes) construirFolha();
 
     encherPZ(partes.cenas, function (n) {
+      var natalMini = miniPZ('aw-pz-mini-cena');
+      natalMini.style.background = 'linear-gradient(135deg,#b71c1c 0%,#164e63 55%,#f4e7c1 100%)';
+      natalMini.style.setProperty('display', 'grid');
+      natalMini.style.setProperty('place-items', 'center');
+      var natalMark = elPZ('aw-pz-nome', 'Natal');
+      natalMark.style.cssText = 'position:absolute;left:8px;right:8px;bottom:8px;color:#fff;text-shadow:0 1px 5px rgba(0,0,0,.8)';
+      natalMini.appendChild(natalMark);
+      n.appendChild(opcaoPZ(natalMini, 'Natal · Fundo especial', idAtivo === 'natal', function () { mudar('natal'); }));
       ordem.forEach(function (id) { n.appendChild(tileCena(id)); });
     });
     encherPZ(partes.cores, function (n) {

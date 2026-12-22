@@ -9,6 +9,9 @@
   var style = null;
 
   function isChristmasSeason() {
+    var chosen;
+    try { chosen = localStorage.getItem('aw-cena') || ''; } catch (error) {}
+    if (chosen) return chosen === 'natal';
     return new Date().getMonth() === 11;
   }
 
@@ -65,6 +68,7 @@
   }
 
   applyWallpaper();
+  window.AwSeasonalWallpaper = { apply: applyWallpaper, remove: removeWallpaper };
   if (window.AwConfig && typeof window.AwConfig.onChange === 'function') {
     window.AwConfig.onChange(applyWallpaper);
   }
