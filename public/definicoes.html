@@ -304,6 +304,49 @@ body.df-imersiva .df-cols .df-quadro{height:var(--df-alt-im,calc(var(--aw-vh,100
       <!-- Pesquisa -->
       <div id="df-pesquisa">
         <div class="df-bloco">
+          <div class="df-bloco-t">Acesso rápido</div>
+          <div class="df-fila">
+            <div class="df-fila-t">
+              <div class="df-fila-l">Resultados instantâneos no Modo IA</div>
+              <div class="df-fila-s">Mostra sugestões, links, imagens, notícias e vídeos enquanto escreves.</div>
+            </div>
+            <input class="df-check" id="df-quick-access" type="checkbox" aria-label="Resultados instantâneos no Modo IA">
+          </div>
+          <div class="df-fila">
+            <div class="df-fila-t">
+              <div class="df-fila-l">Sugestões de pesquisa</div>
+              <div class="df-fila-s">Mantém o popup de sugestões disponível junto ao Acesso Rápido.</div>
+            </div>
+            <input class="df-check" id="df-suggestions" type="checkbox" aria-label="Sugestões de pesquisa">
+          </div>
+          <div class="df-linha">
+            <div class="df-fila-t">
+              <div class="df-fila-l">Posição dos popups no computador</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <select class="df-select" id="df-suggestions-side" aria-label="Lado das sugestões">
+                <option value="left">Sugestões à esquerda</option>
+                <option value="right">Sugestões à direita</option>
+              </select>
+              <select class="df-select" id="df-quick-side" aria-label="Lado do Acesso Rápido">
+                <option value="left">Acesso Rápido à esquerda</option>
+                <option value="right">Acesso Rápido à direita</option>
+              </select>
+            </div>
+          </div>
+          <div class="df-fila">
+            <div class="df-fila-t">
+              <div class="df-fila-l">Popups no telemóvel</div>
+              <div class="df-fila-s">Empilhar Sugestões e Acesso Rápido em vez de colocá-los separados.</div>
+            </div>
+            <select class="df-select" id="df-popup-layout" aria-label="Disposição dos popups">
+              <option value="desktop">Lado a lado</option>
+              <option value="mobile">Empilhados</option>
+            </select>
+          </div>
+          <div class="df-hint" id="df-quick-status" role="status">Preferências guardadas neste browser.</div>
+        </div>
+        <div class="df-bloco">
           <div class="df-bloco-t">Chat de IA</div>
           <div class="df-fila">
             <div class="df-fila-t">
@@ -415,6 +458,44 @@ function refreshCounts() {
 }
 
 document.addEventListener('DOMContentLoaded', function() {
+  const quickAccess = document.getElementById('df-quick-access');
+  const suggestions = document.getElementById('df-suggestions');
+  const suggestionsSide = document.getElementById('df-suggestions-side');
+  const quickSide = document.getElementById('df-quick-side');
+  const popupLayout = document.getElementById('df-popup-layout');
+  const quickStatus = document.getElementById('df-quick-status');
+  function guardarPreferenciasQuick() {
+    try {
+      if (suggestionsSide.value === quickSide.value) {
+        if (quickSide.value === 'left') suggestionsSide.value = 'right';
+        else suggestionsSide.value = 'left';
+      }
+      localStorage.setItem('aw-quick-access', quickAccess.checked ? '1' : '0');
+      localStorage.setItem('aw-suggestions', suggestions.checked ? '1' : '0');
+      localStorage.setItem('aw-quick-side', quickSide.value);
+      localStorage.setItem('aw-suggestions-side', suggestionsSide.value);
+      localStorage.setItem('aw-popup-layout', popupLayout.value);
+      quickStatus.textContent = 'Preferências guardadas neste browser.';
+    } catch (error) {
+      quickStatus.textContent = 'Não foi possível guardar as preferências.';
+    }
+  }
+  if (quickAccess && suggestions && suggestionsSide && quickSide && popupLayout) {
+    try {
+      quickAccess.checked = localStorage.getItem('aw-quick-access') !== '0';
+      suggestions.checked = localStorage.getItem('aw-suggestions') !== '0';
+      suggestionsSide.value = localStorage.getItem('aw-suggestions-side') === 'right' ? 'right' : 'left';
+      quickSide.value = localStorage.getItem('aw-quick-side') === 'left' ? 'left' : 'right';
+      popupLayout.value = localStorage.getItem('aw-popup-layout') === 'mobile' ? 'mobile' : 'desktop';
+      if (suggestionsSide.value === quickSide.value) {
+        quickSide.value = suggestionsSide.value === 'left' ? 'right' : 'left';
+      }
+    } catch (error) {}
+    [quickAccess, suggestions, suggestionsSide, quickSide, popupLayout].forEach(function (control) {
+      control.addEventListener('change', guardarPreferenciasQuick);
+    });
+  }
+
   const chatToggle = document.getElementById('df-chat-ia');
   const chatStatus = document.getElementById('df-chat-ia-status');
   if (chatToggle) {

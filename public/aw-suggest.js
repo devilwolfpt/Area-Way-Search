@@ -169,8 +169,43 @@
       var alto = window.innerHeight / K;
       var embaixo = alto - a.bottom / K - folga - margem;
       var emcima = a.top / K - folga - margem;
+      var layout = 'desktop';
+      var side = 'left';
+      try {
+        layout = localStorage.getItem('aw-popup-layout') === 'mobile' ? 'mobile' : 'desktop';
+        side = localStorage.getItem('aw-suggestions-side') === 'right' ? 'right' : 'left';
+      } catch (error) {}
+      if (layout === 'mobile' && window.innerWidth <= 860) {
+        dd.style.left = '12px';
+        dd.style.right = '12px';
+        dd.style.width = 'auto';
+        dd.style.top = 'auto';
+        dd.style.bottom = '82px';
+        dd.style.maxHeight = 'min(32vh, 260px)';
+        dd.style.transform = 'none';
+        return;
+      }
+      if (window.innerWidth > 860) {
+        var width = Math.min(340, window.innerWidth - margem * 2);
+        dd.style.width = width + 'px';
+        dd.style.top = '62%';
+        dd.style.bottom = 'auto';
+        dd.style.maxHeight = 'min(440px,45vh)';
+        if (side === 'right') {
+          dd.style.left = 'auto';
+          dd.style.right = '20px';
+          dd.style.transform = 'translateY(-50%)';
+        } else {
+          dd.style.right = 'auto';
+          dd.style.left = '20px';
+          dd.style.transform = 'translateY(-50%)';
+        }
+        return;
+      }
       dd.style.left = Math.max(margem, a.left / K) + 'px';
       dd.style.width = Math.min(anchor.offsetWidth, window.innerWidth / K - margem * 2) + 'px';
+      dd.style.right = 'auto';
+      dd.style.transform = 'none';
       // Caixa colada ao pé do ecrã: vira para cima, que é para as sugestões
       // não ficarem reduzidas a uma tira de dois pixels.
       if (embaixo < 160 && emcima > embaixo) {

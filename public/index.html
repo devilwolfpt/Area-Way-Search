@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="aw-layout.css">
 <script src="aw-config.js"></script>
 <script src="https://devilwolfpt.github.io/Account-Services/sso-client.js"></script>
+<script src="aw-quick-access.js" defer></script>
 <script src="aw-seasonal-wallpaper.js" defer></script>
 <style>
 /* A inicial é o cartaz da casa — o mar e o céu do SVG de referência, o monograma
@@ -229,6 +230,43 @@
    esverdeada da referência. */
 .home-fila{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
   margin-top:clamp(12px,2.4vh,22px);animation:home-rise .55s .17s ease-out both}
+.home-quick-access{display:none;width:min(720px,calc(100vw - 32px));max-height:min(440px,45vh);
+  margin-top:12px;border:1px solid var(--home-search-border);border-radius:18px;
+  background:var(--home-search-raised);box-shadow:0 22px 60px -26px rgba(0,0,0,.72);
+  overflow:hidden;position:fixed;z-index:30;left:50%;top:62%;transform:translate(-50%,-50%)}
+.home-quick-access.aw-open{display:block}
+.home-quick-access.aw-side-left{left:20px;transform:translateY(-50%)}
+.home-quick-access.aw-side-right{left:auto;right:20px;transform:translateY(-50%)}
+.home-quick-header{display:flex;align-items:center;justify-content:space-between;
+  height:42px;padding:0 12px 0 16px;border-bottom:1px solid var(--home-search-border);
+  color:var(--text);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.home-quick-tools{height:30px;border:1px solid var(--home-search-border);border-radius:999px;
+  background:transparent;color:var(--text);font:600 11px/1 var(--font);padding:0 10px;cursor:pointer}
+.home-quick-tabs{display:flex;gap:4px;padding:8px 10px;border-bottom:1px solid var(--home-search-border);overflow-x:auto}
+.home-quick-tabs button{border:0;border-radius:999px;background:transparent;color:var(--text-secondary);
+  padding:7px 12px;font:600 11.5px var(--font);cursor:pointer;white-space:nowrap}
+.home-quick-tabs button[aria-pressed=true]{background:var(--home-tab-surface);color:var(--text)}
+.home-quick-tools-panel{display:flex;gap:8px;padding:8px 10px;border-bottom:1px solid var(--home-search-border);overflow-x:auto}
+.home-quick-tools-panel[hidden]{display:none}
+.home-quick-tools-panel select{flex:0 0 auto;height:32px;max-width:150px;border:1px solid var(--home-search-border);
+  border-radius:999px;background:var(--home-search-surface);color:var(--text);font:11.5px var(--font);padding:0 9px}
+.home-quick-results{max-height:310px;overflow:auto;padding:8px}
+.home-quick-empty{padding:32px 12px;text-align:center;color:var(--text-tertiary);font-size:12.5px}
+.home-quick-list{display:grid;gap:6px}
+.home-quick-result{display:block;border-radius:11px;padding:9px 10px;color:var(--text);
+  text-decoration:none;background:transparent}
+.home-quick-result:hover{background:var(--home-control-surface)}
+.home-quick-result-domain{display:block;color:var(--text-tertiary);font-size:10.5px;margin-bottom:3px;overflow:hidden;text-overflow:ellipsis}
+.home-quick-result-title{display:block;font-size:13px;font-weight:700;line-height:1.35}
+.home-quick-result-snippet{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  color:var(--text-secondary);font-size:11.5px;line-height:1.45;margin-top:4px}
+.home-quick-images{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.home-quick-image{display:block;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--home-card-surface)}
+.home-quick-image img{width:100%;height:100%;object-fit:cover}
+html.home-ai-quick-layout-mobile .home-quick-access{left:12px!important;right:12px!important;width:auto;
+  max-height:min(48vh,380px);top:auto;bottom:82px;transform:none}
+html.home-ai-quick-layout-mobile .home-quick-results{max-height:230px}
+html.home-ai-quick-active .home-fila{display:none}
 .home-tab{border:none;cursor:pointer;font:inherit;font-size:12px;font-weight:500;letter-spacing:-.005em;
   color:var(--text);padding:6px 16px;min-height:30px;border-radius:var(--r-pill);
   background:var(--home-tab-surface);
@@ -643,6 +681,43 @@ html.home-idle-locked .home-idle-links{display:flex}
         </div>
       </div>
 
+      <section class="home-quick-access" id="home-quick-access" aria-label="Acesso rápido" hidden>
+        <header class="home-quick-header">
+          <span>Acesso rápido</span>
+          <button type="button" class="home-quick-tools" id="home-quick-tools" hidden>Ferramentas</button>
+        </header>
+        <nav class="home-quick-tabs" role="group" aria-label="Tipo de resultados">
+          <button type="button" data-tab="web" aria-pressed="true">Tudo</button>
+          <button type="button" data-tab="images" aria-pressed="false">Imagens</button>
+          <button type="button" data-tab="news" aria-pressed="false">Notícias</button>
+          <button type="button" data-tab="videos" aria-pressed="false">Vídeos</button>
+        </nav>
+        <div class="home-quick-tools-panel" id="home-quick-tools-panel" hidden>
+          <select id="home-image-size" aria-label="Tamanho da imagem">
+            <option value="">Qualquer tamanho</option>
+            <option value="&qft=+filterui:imagesize-large">Grande</option>
+            <option value="&qft=+filterui:imagesize-medium">Médio</option>
+            <option value="&qft=+filterui:imagesize-small">Pequeno</option>
+          </select>
+          <select id="home-image-color" aria-label="Cor da imagem">
+            <option value="">Qualquer cor</option>
+            <option value="&qft=+filterui:photo-monochrome">Preto e branco</option>
+            <option value="&qft=+filterui:color2-RED">Vermelho</option>
+            <option value="&qft=+filterui:color2-GREEN">Verde</option>
+            <option value="&qft=+filterui:color2-BLUE">Azul</option>
+          </select>
+          <select id="home-image-type" aria-label="Tipo de imagem">
+            <option value="">Qualquer tipo</option>
+            <option value="&qft=+filterui:photo-photo">Foto</option>
+            <option value="&qft=+filterui:photo-clipart">Clip art</option>
+            <option value="&qft=+filterui:photo-lineart">Desenho</option>
+          </select>
+        </div>
+        <div class="home-quick-results" id="home-quick-results">
+          <div class="home-quick-empty">Escreve pelo menos 2 caracteres.</div>
+        </div>
+      </section>
+
       <footer class="home-rodape">
         <button type="button" class="home-pincel" id="home-pincel"
           aria-haspopup="dialog" aria-expanded="false" title="Personalizar o fundo e as cores">
@@ -912,7 +987,10 @@ document.addEventListener('DOMContentLoaded', function() {
       input: input,
       dropdown: document.getElementById('home-sugg'),
       geo: detectGeo(),
-      enabled: function () { return !modoIA; },
+      enabled: function () {
+        try { return !modoIA || localStorage.getItem('aw-suggestions') !== '0'; }
+        catch (error) { return true; }
+      },
       onSubmit: goSearch,
     });
     input.setAttribute('aria-autocomplete', modoIA ? 'none' : 'list');

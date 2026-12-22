@@ -411,7 +411,7 @@ function serveStatic(req, res, pathname) {
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://localhost');
 
-  if (url.pathname === '/.netlify/functions/search') {
+  if (url.pathname === '/.netlify/functions/search' || url.pathname === '/api/search') {
     handleSearch(req, res, url);
     return;
   }
