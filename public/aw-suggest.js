@@ -186,19 +186,19 @@
         return;
       }
       if (window.innerWidth > 860) {
-        var width = Math.min(340, window.innerWidth - margem * 2);
+        var width = Math.min(420, window.innerWidth - margem * 2);
         dd.style.width = width + 'px';
-        dd.style.top = '62%';
+        dd.style.top = (a.bottom / K + folga) + 'px';
         dd.style.bottom = 'auto';
-        dd.style.maxHeight = 'min(440px,45vh)';
+        dd.style.maxHeight = 'min(360px,42vh)';
         if (side === 'right') {
-          dd.style.left = 'auto';
-          dd.style.right = '20px';
-          dd.style.transform = 'translateY(-50%)';
+          dd.style.left = Math.max(margem, Math.min(window.innerWidth / K - width - margem, a.right / K - width)) + 'px';
+          dd.style.right = 'auto';
+          dd.style.transform = 'none';
         } else {
           dd.style.right = 'auto';
-          dd.style.left = '20px';
-          dd.style.transform = 'translateY(-50%)';
+          dd.style.left = Math.max(margem, a.left / K) + 'px';
+          dd.style.transform = 'none';
         }
         return;
       }

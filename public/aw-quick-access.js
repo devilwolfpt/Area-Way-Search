@@ -8,6 +8,8 @@
   var results = document.getElementById('home-quick-results');
   var toolsButton = document.getElementById('home-quick-tools');
   var toolsPanel = document.getElementById('home-quick-tools-panel');
+  var closeButton = document.getElementById('home-quick-close');
+  var categories = document.getElementById('home-quick-categories');
   var sizeSelect = document.getElementById('home-image-size');
   var colorSelect = document.getElementById('home-image-color');
   var typeSelect = document.getElementById('home-image-type');
@@ -17,11 +19,13 @@
   var request = null;
   var sequence = 0;
   var tab = 'web';
+  var view = 'quick';
   var suggestionsEnabled = true;
   var quickEnabled = true;
   var quickSide = 'right';
   var suggestionSide = 'left';
   var mobileLayout = false;
+  var cache = new Map();
 
   function readSettings() {
     try {
@@ -38,8 +42,21 @@
   }
 
   function aiActive() {
-    return form.classList.contains('home-form-composer') &&
+    return form.classList.contains('home-form-composer') ||
       localStorage.getItem('aw-modo-ia') === '1';
+  }
+
+  function normalSearchActive() {
+    return !form.classList.contains('home-form-composer') &&
+      localStorage.getItem('aw-modo-ia') !== '1';
+  }
+
+  function closePanel() {
+    if (request) request.abort();
+    clearTimeout(timer);
+    panel.classList.remove('aw-open');
+    panel.hidden = true;
+    root.classList.remove('home-ai-quick-active');
   }
 
   function escapeHtml(value) {
@@ -64,6 +81,24 @@
 
   function renderEmpty() {
     results.innerHTML = '<div class="home-quick-empty">Sem resultados rápidos para esta pesquisa.</div>';
+  }
+
+  function renderSuggestions(list) {
+    var suggestions = Array.isArray(list) ? list : [];
+    if (!suggestions.length) { renderEmpty(); return; }
+    results.innerHTML = '<div class="home-quick-list">' + suggestions.slice(0, 10).map(function (text) {
+      return '<button type="button" class="home-quick-suggestion" data-suggestion="' +
+        escapeHtml(text) + '">' + escapeHtml(text) + '</button>';
+    }).join('') + '</div>';
+  }
+
+  function positionPanel() {
+    panel.style.position = 'relative';
+    panel.style.left = 'auto';
+    panel.style.right = 'auto';
+    panel.style.top = 'auto';
+    panel.style.bottom = 'auto';
+    panel.style.transform = 'none';
   }
 
   function renderResults(data) {
@@ -95,14 +130,26 @@
 
   function fetchResults() {
     var query = input.value.trim();
-    if (!quickEnabled || !aiActive() || query.length < 2) {
-      panel.classList.remove('aw-open');
-      root.classList.remove('home-ai-quick-active');
+    if (!quickEnabled || !normalSearchActive() || query.length < 2) {
+      closePanel();
       return;
     }
 
+    panel.hidden = false;
     panel.classList.add('aw-open');
     root.classList.add('home-ai-quick-active');
+    if (window.homeSuggest && typeof window.homeSuggest.close === 'function') window.homeSuggest.close();
+    var oldSuggestions = document.querySelector('.aw-sg');
+    if (oldSuggestions) oldSuggestions.classList.remove('aw-sg-show');
+    positionPanel();
+    var effectiveTab = view === 'suggestions' ? 'suggestions' : tab;
+    var cacheKey = effectiveTab + '|' + query.toLowerCase() + '|' + (effectiveTab === 'images' ? filterValue() : '');
+    var cached = cache.get(cacheKey);
+    if (cached) {
+      if (effectiveTab === 'suggestions') renderSuggestions(cached.suggestions);
+      else renderResults(cached);
+      return;
+    }
     renderLoading();
     if (request) request.abort();
     request = new AbortController();
@@ -110,57 +157,102 @@
     var geo = window.AwConfig && AwConfig.detectGeo ? AwConfig.detectGeo() : null;
     var params = new URLSearchParams({
       query: query,
-      tab: tab,
+      tab: effectiveTab,
       start: '0',
       lean: '1',
     });
     if (geo && geo.cc) params.set('cc', geo.cc);
     if (geo && geo.mkt) params.set('mkt', geo.mkt);
-    if (tab === 'images' && filterValue()) params.set('filter', filterValue());
+    if (effectiveTab === 'images' && filterValue()) params.set('filter', filterValue());
+
+    if (effectiveTab === 'suggestions') {
+      params.delete('tab');
+      params.delete('start');
+      params.delete('lean');
+      params.set('q', query);
+      fetch('/.netlify/functions/suggest?' + params.toString(), { signal: request.signal })
+        .then(function (response) { return response.json(); })
+        .then(function (data) {
+          if (seq !== sequence) return;
+          var suggestions = data && Array.isArray(data.suggestions) ? data.suggestions : [];
+          if (cache.size >= 30) cache.delete(cache.keys().next().value);
+          cache.set(cacheKey, { suggestions: suggestions });
+          renderSuggestions(suggestions);
+        })
+        .catch(function (error) { if (error && error.name === 'AbortError') return; renderEmpty(); });
+      return;
+    }
 
     fetch('/.netlify/functions/search?' + params.toString(), { signal: request.signal })
       .then(function (response) { return response.json(); })
-      .then(function (data) { if (seq === sequence) renderResults(data); })
+      .then(function (data) {
+        if (seq !== sequence) return;
+        if (cache.size >= 30) cache.delete(cache.keys().next().value);
+        cache.set(cacheKey, data);
+        renderResults(data);
+      })
       .catch(function (error) { if (error && error.name === 'AbortError') return; renderEmpty(); });
   }
 
   function scheduleFetch() {
     clearTimeout(timer);
-    timer = setTimeout(fetchResults, 420);
+    timer = setTimeout(fetchResults, view === 'suggestions' ? 120 : 420);
   }
 
   function setTab(nextTab) {
     tab = nextTab;
     var outerTabs = document.querySelectorAll('.home-tab');
-    var quickTabs = document.querySelectorAll('.home-quick-tabs button');
+    var quickCategories = categories ? categories.querySelectorAll('button') : [];
     for (var i = 0; i < outerTabs.length; i++) {
       outerTabs[i].setAttribute('aria-pressed', outerTabs[i].getAttribute('data-tab') === tab ? 'true' : 'false');
     }
-    for (var j = 0; j < quickTabs.length; j++) {
-      quickTabs[j].setAttribute('aria-pressed', quickTabs[j].getAttribute('data-tab') === tab ? 'true' : 'false');
+    for (var j = 0; j < quickCategories.length; j++) {
+      quickCategories[j].setAttribute('aria-pressed', quickCategories[j].getAttribute('data-tab') === tab ? 'true' : 'false');
     }
-    if (toolsButton) toolsButton.hidden = tab !== 'images';
-    if (toolsPanel) toolsPanel.hidden = tab !== 'images';
+    if (toolsButton) toolsButton.hidden = view !== 'quick' || tab !== 'images';
+    if (toolsPanel) toolsPanel.hidden = view !== 'quick' || tab !== 'images';
     scheduleFetch();
   }
 
   document.querySelectorAll('.home-quick-tabs button').forEach(function (button) {
     button.addEventListener('click', function () {
-      var nextTab = button.getAttribute('data-tab');
-      var outer = document.querySelector('.home-tab[data-tab="' + nextTab + '"]');
-      if (outer) outer.click();
-      else setTab(nextTab);
-      try { localStorage.setItem('aw-tab-inicial', tab); } catch (error) {}
+      view = button.getAttribute('data-view') || 'quick';
+      document.querySelectorAll('.home-quick-tabs button').forEach(function (tabButton) {
+        tabButton.setAttribute('aria-selected', tabButton === button ? 'true' : 'false');
+      });
+      if (categories) categories.hidden = view !== 'quick';
+      if (toolsButton) toolsButton.hidden = view !== 'quick' || tab !== 'images';
+      if (view === 'suggestions') {
+        var oldSuggestions = document.querySelector('.aw-sg');
+        if (oldSuggestions) oldSuggestions.classList.remove('aw-sg-show');
+        if (window.homeSuggest && typeof window.homeSuggest.close === 'function') window.homeSuggest.close();
+      }
+      scheduleFetch();
     });
   });
+  if (categories) {
+    categories.querySelectorAll('button').forEach(function (button) {
+      button.addEventListener('click', function () {
+        setTab(button.getAttribute('data-tab'));
+        try { localStorage.setItem('aw-tab-inicial', tab); } catch (error) {}
+      });
+    });
+  }
 
   if (toolsButton) {
     toolsButton.addEventListener('click', function () {
       toolsPanel.hidden = !toolsPanel.hidden;
     });
   }
+  if (closeButton) closeButton.addEventListener('click', closePanel);
   [sizeSelect, colorSelect, typeSelect].forEach(function (select) {
     if (select) select.addEventListener('change', scheduleFetch);
+  });
+  results.addEventListener('click', function (event) {
+    var suggestion = event.target.closest ? event.target.closest('.home-quick-suggestion') : null;
+    if (!suggestion) return;
+    input.value = suggestion.getAttribute('data-suggestion') || '';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
   });
   document.querySelectorAll('.home-tab').forEach(function (button) {
     button.addEventListener('click', function () { setTab(button.getAttribute('data-tab')); });
@@ -176,22 +268,21 @@
   });
   input.addEventListener('keydown', function (event) {
     if (event.key === 'Escape') {
-      panel.classList.remove('aw-open');
-      root.classList.remove('home-ai-quick-active');
+      closePanel();
     }
   });
 
   var observer = new MutationObserver(function () {
     readSettings();
-    if (!aiActive()) {
-      panel.classList.remove('aw-open');
-      root.classList.remove('home-ai-quick-active');
+    if (!normalSearchActive()) {
+      closePanel();
     } else if (input.value.trim().length >= 2) {
       scheduleFetch();
     }
   });
   observer.observe(form, { attributes: true, attributeFilter: ['class'] });
   window.addEventListener('storage', readSettings);
+  window.addEventListener('resize', positionPanel);
 
   readSettings();
 }());
